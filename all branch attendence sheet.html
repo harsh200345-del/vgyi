@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSphere & RKGIT | Student & Teacher Attendance Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes slideDownFade {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .toast-enter {
+            animation: slideDownFade 0.22s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- TOP HEADER WITH STRICT TWO-WAY ROLE LOCKING & SESSION CONTROLS     -->
+    <!-- =================================================================== -->
+    <header class="bg-slate-950 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-3">
+            <!-- EduSphere & RKGIT Branding -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-emerald-500 flex items-center justify-center font-black text-sm shadow-md shrink-0">
+                    ES
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight">EduSphere Attendance Portal</h1>
+                        <span id="headerRolePill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            Guest Mode
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Raj Kumar Goel Institute of Technology (RKGIT), Ghaziabad &bull; 75% Exam Eligibility Policy</p>
+                </div>
+            </div>
+
+            <!-- Portal Switcher & Active Session Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button type="button" id="topNavStudent" onclick="handlePortalTabClick('student')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow">
+                        🎓 Student Portal
+                    </button>
+                    <button type="button" id="topNavTeacher" onclick="handlePortalTabClick('teacher')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                        👨‍🏫 Teacher Portal
+                    </button>
+                </div>
+
+                <span id="headerActiveUserChip" class="hidden text-xs font-semibold bg-slate-900 border border-slate-700 text-emerald-300 px-3 py-1.5 rounded-xl"></span>
+
+                <button type="button" id="headerLogoutBtn" onclick="logoutActiveSession()" class="hidden px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow">
+                    Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Top Alert / Access Denied Banner -->
+    <div id="topAlertBanner" class="hidden max-w-6xl w-full mx-auto px-4 pt-4">
+        <div id="topAlertBox" class="p-3.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-between gap-3">
+            <span id="topAlertText"></span>
+            <button type="button" onclick="hideTopAlert()" class="text-xs font-extrabold underline shrink-0">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notification Stack -->
+    <div id="toastStack" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+    <!-- =================================================================== -->
+    <!-- STRICT ACCESS DENIED MODAL (STUDENT <-> TEACHER ROLE BLOCK)         -->
+    <!-- =================================================================== -->
+    <div id="accessDeniedModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-2xl shadow-2xl border-2 border-rose-600 overflow-hidden">
+            <div class="bg-rose-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="deniedModalTitle" class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <span>🚫</span> Access Denied — Role Restricted
+                </h3>
+                <button type="button" onclick="closeAccessDeniedModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="deniedModalMessage" class="text-sm font-bold text-slate-900 leading-relaxed"></p>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 font-medium">
+                    Active Session: <span id="deniedModalSessionInfo" class="font-bold"></span>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeAccessDeniedModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">
+                        Stay in Current Portal
+                    </button>
+                    <button type="button" id="deniedLogoutAndSwitchBtn" onclick="logoutAndOpenTargetLogin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
+                        Logout &amp; Switch Role
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MAIN APPLICATION AREA                                               -->
+    <!-- =================================================================== -->
+    <main class="max-w-6xl mx-auto px-4 py-6 flex-grow w-full">
+
+        <!-- =============================================================== -->
+        <!-- PORTAL 1: STUDENT ATTENDANCE & 75% EXAM ELIGIBILITY PORTAL      -->
+        <!-- =============================================================== -->
+        <section id="studentPortalSection" class="space-y-6">
+
+            <!-- 1A. Pre-Login Role Chooser & Student Login / Registration -->
+            <div id="studentLoginContainer" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-8 space-y-5">
+                <!-- Pre-login role choice prompt -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl p-3">
+                    <span class="text-xs font-bold text-slate-700">Not logged in yet? Choose your login portal:</span>
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold">Student Login</span>
+                        <button type="button" onclick="showPreLoginTeacherView()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] font-bold transition">
+                            Switch to Teacher Login &rarr;
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center space-y-1">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        EduSphere &amp; RKGIT Student Attendance Login
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Student Portal</h2>
+                    <p class="text-xs text-slate-500">View your attendance percentage, subject-wise breakdown, and 75% Exam Eligibility status.</p>
+                </div>
+
+                <!-- Login / New Student Registration Sub-Tabs -->
+                <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" id="stuAuthTabLogin" onclick="switchStudentAuthMode('login')" class="py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow transition">
+                        🔐 Student Login
+                    </button>
+                    <button type="button" id="stuAuthTabRegister" onclick="switchStudentAuthMode('register')" class="py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+                        📝 Register Student Account
+                    </button>
+                </div>
+
+                <!-- Student Login Form -->
+                <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="stuLoginId" class="block text-xs font-bold uppercase text-slate-600 mb-1">Student ID / Roll Number</label>
+                        <input type="text" id="stuLoginId" required placeholder="e.g., STU2026_101 or STU2026_102" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="stuLoginPassword" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                        <input type="password" id="stuLoginPassword" required placeholder="Enter your password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <p id="studentLoginError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                        Sign In to Student Portal
+                    </button>
+                </form>
+
+                <!-- Demo Student Quick-Fill Cards (>=75% Eligible vs <75% Not Eligible) -->
+                <div id="studentDemoCards" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-600">
+                        Demo Student Credentials (Click to Fill &amp; Test 75% Exam Rule)
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <button type="button" onclick="fillStudentDemo('STU2026_101', 'student123')" class="text-left p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                            <div class="font-extrabold text-emerald-900">✅ Eligible (&ge; 75%)</div>
+                            <div class="text-[11px] text-emerald-800 font-semibold mt-0.5">ID: <span class="font-mono">STU2026_101</span></div>
+                            <div class="text-[11px] text-emerald-700">Pass: <span class="font-mono">student123</span> &bull; Aarav Sharma</div>
+                        </button>
+                        <button type="button" onclick="fillStudentDemo('STU2026_102', 'student123')" class="text-left p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 transition">
+                            <div class="font-extrabold text-rose-900">⛔ Not Eligible (&lt; 75%)</div>
+                            <div class="text-[11px] text-rose-800 font-semibold mt-0.5">ID: <span class="font-mono">STU2026_102</span></div>
+                            <div class="text-[11px] text-rose-700">Pass: <span class="font-mono">student123</span> &bull; Priya Verma</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Student Registration Form -->
+                <form id="studentRegisterForm" onsubmit="handleStudentRegister(event)" class="hidden space-y-3.5 text-xs">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="stuRegId" class="block font-bold text-slate-700 mb-1">Student ID / Roll No *</label>
+                            <input type="text" id="stuRegId" required placeholder="e.g., STU2026_205" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="stuRegName" class="block font-bold text-slate-700 mb-1">Full Name *</label>
+                            <input type="text" id="stuRegName" required placeholder="e.g., Rohan Gupta" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="stuRegCourse" class="block font-bold text-slate-700 mb-1">Course *</label>
+                            <select id="stuRegCourse" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                                <option value="BTech">BTech</option>
+                                <option value="BPharma">BPharma</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="MTech">MTech</option>
+                                <option value="MBA">MBA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stuRegBranch" class="block font-bold text-slate-700 mb-1">Branch (Typed) *</label>
+                            <input type="text" id="stuRegBranch" required placeholder="e.g., Computer Science" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="stuRegSem" class="block font-bold text-slate-700 mb-1">Semester *</label>
+                            <select id="stuRegSem" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                                <option value="Semester 1">Semester 1</option>
+                                <option value="Semester 2">Semester 2</option>
+                                <option value="Semester 3">Semester 3</option>
+                                <option value="Semester 4">Semester 4</option>
+                                <option value="Semester 5">Semester 5</option>
+                                <option value="Semester 6">Semester 6</option>
+                                <option value="Semester 7">Semester 7</option>
+                                <option value="Semester 8">Semester 8</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="stuRegPassword" class="block font-bold text-slate-700 mb-1">Create Password *</label>
+                        <input type="password" id="stuRegPassword" required placeholder="Create login password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow">
+                        Create Student Account &amp; Enter Portal
+                    </button>
+                </form>
+            </div>
+
+            <!-- 1B. Authenticated Student Dashboard (Overview + Dedicated 75% Exam Eligibility Page) -->
+            <div id="studentDashboardContainer" class="hidden space-y-6">
+
+                <!-- Student Profile & Sub-Page Navigation Bar -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase">🔒 Student Session Locked</span>
+                            <span id="stuDashIdBadge" class="text-xs font-mono font-bold text-slate-600"></span>
+                        </div>
+                        <h2 id="stuDashNameHeading" class="text-xl font-extrabold text-slate-900"></h2>
+                        <p id="stuDashProgramMeta" class="text-xs font-semibold text-slate-500"></p>
+                    </div>
+
+                    <!-- Student Sub-Navigation Tabs -->
+                    <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
+                        <button type="button" id="stuSubPageOverviewBtn" onclick="switchStudentSubPage('overview')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition">
+                            📊 My Attendance Overview
+                        </button>
+                        <button type="button" id="stuSubPageEligibilityBtn" onclick="switchStudentSubPage('eligibility')" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition">
+                            🎓 Exam Eligibility (75% Rule)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- SUB-PAGE A: MY ATTENDANCE OVERVIEW & SUBJECT BREAKDOWN -->
+                <div id="studentOverviewSubPage" class="space-y-6">
+                    <!-- Summary KPI Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-bold uppercase text-slate-500">Overall Attendance</div>
+                            <div id="kpiOverallPct" class="text-3xl font-black text-slate-900 mt-1">0.0%</div>
+                            <div id="kpiOverallClasses" class="text-xs text-slate-500 mt-1">0 / 0 classes attended</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-bold uppercase text-slate-500">Required Cutoff</div>
+                            <div class="text-3xl font-black text-indigo-600 mt-1">75.0%</div>
+                            <div class="text-xs text-slate-500 mt-1">Minimum for exam admission</div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-bold uppercase text-slate-500">Exam Eligibility Status</div>
+                            <div id="kpiEligibilityBadge" class="text-base font-extrabold mt-2 inline-block px-3 py-1 rounded-full"></div>
+                            <div id="kpiEligibilitySubtext" class="text-xs text-slate-500 mt-1"></div>
+                        </div>
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+                            <div class="text-xs font-bold uppercase text-slate-500">Subjects Tracked</div>
+                            <div id="kpiSubjectCount" class="text-3xl font-black text-slate-900 mt-1">0</div>
+                            <div class="text-xs text-slate-500 mt-1">Updated by faculty</div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Notice Banner if < 75% -->
+                    <div id="overviewLowAttendanceBanner" class="hidden bg-rose-50 border-2 border-rose-500 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                        <div class="text-xs sm:text-sm font-bold text-rose-900">
+                            ⚠️ Your attendance is below the mandatory 75% threshold. You are <strong>NOT ELIGIBLE TO GIVE EXAM</strong>. Open the dedicated <strong>Exam Eligibility (75% Rule)</strong> page for full details.
+                        </div>
+                        <button type="button" onclick="switchStudentSubPage('eligibility')" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0 shadow">
+                            View 75% Eligibility Page &rarr;
+                        </button>
+                    </div>
+
+                    <!-- Subject-Wise Attendance Cards & Table -->
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-slate-900">📘 Subject-Wise Attendance Breakdown</h3>
+                                <p class="text-xs text-slate-500">Reflects attendance marked by teachers across your typed subjects &amp; branches.</p>
+                            </div>
+                            <button type="button" onclick="renderStudentPortalData()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">
+                                ↻ Refresh Attendance
+                            </button>
+                        </div>
+
+                        <div id="studentSubjectCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- Subject cards injected here -->
+                        </div>
+
+                        <div class="overflow-x-auto pt-2">
+                            <table class="w-full text-left border-collapse border border-slate-200 text-xs">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold border-b border-slate-200">
+                                        <th class="p-3 border-r">Subject</th>
+                                        <th class="p-3 border-r">Course &amp; Branch</th>
+                                        <th class="p-3 text-center border-r">Attended</th>
+                                        <th class="p-3 text-center border-r">Total Classes</th>
+                                        <th class="p-3 text-center border-r">Attendance %</th>
+                                        <th class="p-3 text-center border-r">75% Status</th>
+                                        <th class="p-3">Last Updated</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="studentSubjectTableBody">
+                                    <!-- Rows injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-PAGE B: DEDICATED EXAM ELIGIBILITY PAGE (75% ATTENDANCE RULE) -->
+                <div id="studentEligibilitySubPage" class="hidden space-y-6">
+                    <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+                            <div>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900 text-white">
+                                    Official Examination Eligibility Page
+                                </span>
+                                <h3 class="text-2xl font-extrabold text-slate-900 mt-1.5">Exam Eligibility Status — 75% Attendance Rule</h3>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+                                    Students must maintain at least <strong>75.0%</strong> attendance to sit for university/institute examinations. Students below <strong>75%</strong> are <strong>NOT ELIGIBLE TO GIVE EXAM</strong>.
+                                </p>
+                            </div>
+                            <button type="button" onclick="switchStudentSubPage('overview')" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-300 shrink-0">
+                                &larr; Back to Attendance Overview
+                            </button>
+                        </div>
+
+                        <!-- Main Eligibility Verdict Card (Dynamically Rendered for <75% vs >=75%) -->
+                        <div id="eligibilityVerdictCard" class="rounded-2xl p-6 border-2 space-y-4">
+                            <!-- Populated by JS -->
+                        </div>
+
+                        <!-- Subject-by-Subject 75% Eligibility Breakdown -->
+                        <div class="space-y-3">
+                            <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">Subject-Wise 75% Threshold Check</h4>
+                            <div id="eligibilitySubjectCheckList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Interactive "What-If" Class Simulator for Student Self-Check -->
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                                <h4 class="text-sm font-extrabold text-slate-900">🧮 Upcoming Classes Simulator (Check When You Reach 75%)</h4>
+                                <span class="text-[11px] text-slate-500">Simulate attending the next N consecutive classes</span>
+                            </div>
+                            <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div class="flex-1">
+                                    <label for="simUpcomingClasses" class="block text-xs font-bold text-slate-700 mb-1">
+                                        Upcoming Classes Attended in a Row: <span id="simClassesLabel" class="text-indigo-700 font-extrabold">5</span>
+                                    </label>
+                                    <input type="range" id="simUpcomingClasses" min="0" max="30" value="5" oninput="updateEligibilitySimulator()" class="w-full accent-indigo-600 cursor-pointer">
+                                </div>
+                                <div id="simResultBox" class="bg-white border border-slate-300 rounded-xl px-4 py-3 text-xs sm:w-80">
+                                    <!-- Populated by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- PORTAL 2: TEACHER ATTENDANCE MARKING & MANAGEMENT PORTAL        -->
+        <!-- =============================================================== -->
+        <section id="teacherPortalSection" class="hidden space-y-6">
+
+            <!-- 2A. Pre-Login Role Chooser & Teacher Login Card -->
+            <div id="teacherLoginContainer" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-8 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-100 border border-slate-200 rounded-xl p-3">
+                    <span class="text-xs font-bold text-slate-700">Not logged in yet? Choose your login portal:</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="showPreLoginStudentView()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-indigo-50 text-indigo-800 border border-indigo-200 text-[11px] font-bold transition">
+                            &larr; Switch to Student Login
+                        </button>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">Teacher Login</span>
+                    </div>
+                </div>
+
+                <div class="text-center space-y-1">
+                    <span class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+                        Restricted Faculty Attendance Login
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Teacher Portal</h2>
+                    <p class="text-xs text-slate-500">Sign in with your Teacher ID and Password to mark student attendance by Course, typed Branch, and typed Subject.</p>
+                </div>
+
+                <form id="teacherLoginForm" onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="teacherLoginId" class="block text-xs font-bold uppercase text-slate-600 mb-1">Teacher ID</label>
+                        <input type="text" id="teacherLoginId" required placeholder="e.g., FAC2026_ATT" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="teacherLoginPassword" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                        <input type="password" id="teacherLoginPassword" required placeholder="Enter teacher password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <p id="teacherLoginError" class="hidden text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                        Sign In to Teacher Portal
+                    </button>
+                </form>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    <div>
+                        <div class="font-extrabold text-slate-800">Demo Faculty Credentials</div>
+                        <div class="text-slate-600 font-mono mt-0.5">ID: FAC2026_ATT &bull; Pass: attend123</div>
+                    </div>
+                    <button type="button" onclick="fillTeacherDemo('FAC2026_ATT', 'attend123')" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold transition shrink-0">
+                        ⚡ Quick-Fill Teacher Login
+                    </button>
+                </div>
+            </div>
+
+            <!-- 2B. Authenticated Teacher Attendance Marking & Student Registration Dashboard -->
+            <div id="teacherDashboardContainer" class="hidden space-y-6">
+
+                <!-- Teacher Header Bar -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase">🔒 Faculty Session Locked</span>
+                            <span id="teacherDashIdBadge" class="text-xs font-mono font-bold text-slate-600"></span>
+                        </div>
+                        <h2 id="teacherDashNameHeading" class="text-xl font-extrabold text-slate-900 mt-0.5"></h2>
+                        <p class="text-xs text-slate-500">Mark daily/session attendance (Present / Absent / Late) or adjust class counts per typed Subject &amp; Branch.</p>
+                    </div>
+                    <div class="text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-200 px-3.5 py-2 rounded-xl">
+                        Exam Eligibility Rule: <span class="text-emerald-700">&ge; 75% Eligible</span> / <span class="text-rose-600">&lt; 75% Not Eligible</span>
+                    </div>
+                </div>
+
+                <!-- Class Context Configuration: Course (6 exact options), Typed Branch, Typed Subject, Date, Session -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                        <h3 class="text-base font-extrabold text-slate-900">1. Configure Class Context (Course, Typed Branch &amp; Typed Subject)</h3>
+                        <span class="text-[11px] font-semibold text-indigo-700">Type Branch and Subject directly in the text boxes below</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 text-xs">
+                        <!-- Course Dropdown with exact 6 options -->
+                        <div>
+                            <label for="attCourseSelect" class="block font-bold uppercase text-slate-600 mb-1">Course *</label>
+                            <select id="attCourseSelect" onchange="renderTeacherAttendanceRoster()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <option value="BTech">BTech</option>
+                                <option value="BPharma">BPharma</option>
+                                <option value="BCA">BCA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="MTech">MTech</option>
+                                <option value="MBA">MBA</option>
+                            </select>
+                        </div>
+
+                        <!-- Typed Branch Input -->
+                        <div>
+                            <label for="attBranchInput" class="block font-bold uppercase text-slate-600 mb-1">Branch (Write Directly) *</label>
+                            <input type="text" id="attBranchInput" value="Computer Science & Engineering" oninput="renderTeacherAttendanceRoster()" placeholder="Type branch (e.g., CSE, Pharmaceutics)..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        </div>
+
+                        <!-- Typed Subject Input -->
+                        <div>
+                            <label for="attSubjectInput" class="block font-bold uppercase text-slate-600 mb-1">Subject (Write Directly) *</label>
+                            <input type="text" id="attSubjectInput" value="Data Structures" oninput="renderTeacherAttendanceRoster()" placeholder="Type subject (e.g., Data Structures)..." class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        </div>
+
+                        <!-- Date -->
+                        <div>
+                            <label for="attDateInput" class="block font-bold uppercase text-slate-600 mb-1">Date *</label>
+                            <input type="date" id="attDateInput" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        </div>
+
+                        <!-- Session / Class Type -->
+                        <div>
+                            <label for="attSessionSelect" class="block font-bold uppercase text-slate-600 mb-1">Session / Class Type</label>
+                            <select id="attSessionSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2.5 font-semibold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <option value="Lecture">Lecture</option>
+                                <option value="Lab / Practical">Lab / Practical</option>
+                                <option value="Tutorial">Tutorial</option>
+                                <option value="Extra / Remedial">Extra / Remedial</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                        <label class="inline-flex items-center gap-2 text-slate-700 font-semibold cursor-pointer">
+                            <input type="checkbox" id="showAllStudentsToggle" onchange="renderTeacherAttendanceRoster()" class="w-4 h-4 accent-emerald-600 rounded">
+                            <span>Show students from all courses/branches in roster</span>
+                        </label>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="markAllRosterStatus('Present')" class="px-3.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold transition">
+                                ✓ Mark All Present
+                            </button>
+                            <button type="button" onclick="markAllRosterStatus('Absent')" class="px-3.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold transition">
+                                ✕ Mark All Absent
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Add Student to Portal Form -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3">
+                    <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-800">2. Add Student to Attendance Roster</h3>
+                    <form id="teacherAddStudentForm" onsubmit="handleTeacherAddStudent(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-2.5 text-xs">
+                        <input type="text" id="tNewStuId" required placeholder="Roll No / ID *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <input type="text" id="tNewStuName" required placeholder="Student Name *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <select id="tNewStuCourse" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="BTech">BTech</option>
+                            <option value="BPharma">BPharma</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BBA">BBA</option>
+                            <option value="MTech">MTech</option>
+                            <option value="MBA">MBA</option>
+                        </select>
+                        <input type="text" id="tNewStuBranch" required placeholder="Branch (typed) *" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <input type="text" id="tNewStuSem" value="Semester 3" placeholder="Semester" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <input type="text" id="tNewStuPass" placeholder="Pass (def: student123)" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2 rounded-xl transition shadow">
+                            + Add Student
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Student Attendance Marking Table (With Present/Absent/Late + Editable Attended/Total Classes) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">3. Mark Attendance &amp; Adjust Subject Class Counts</h3>
+                            <p id="rosterContextSubtitle" class="text-xs text-slate-500"></p>
+                        </div>
+                        <button type="button" onclick="uploadAndSaveAttendance()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">
+                            💾 Upload &amp; Save Attendance
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse border border-slate-200 text-xs">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold border-b border-slate-200">
+                                    <th class="p-2.5 border-r">Roll No / ID</th>
+                                    <th class="p-2.5 border-r">Student Name</th>
+                                    <th class="p-2.5 border-r">Course &amp; Typed Branch</th>
+                                    <th class="p-2.5 text-center border-r">Today's Status</th>
+                                    <th class="p-2.5 text-center border-r">Attended</th>
+                                    <th class="p-2.5 text-center border-r">Total Held</th>
+                                    <th class="p-2.5 text-center border-r">Live %</th>
+                                    <th class="p-2.5 text-center">75% Eligibility</th>
+                                </tr>
+                            </thead>
+                            <tbody id="teacherRosterTableBody">
+                                <!-- Injected dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="button" onclick="uploadAndSaveAttendance()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">
+                            💾 Save All Attendance Updates
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-300 py-4 text-center text-xs text-slate-500 mt-auto">
+        &copy; 2026 EduSphere &amp; Raj Kumar Goel Institute of Technology (RKGIT), Ghaziabad &bull; Student &amp; Teacher Attendance Portal
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- APPLICATION LOGIC & LOCALSTORAGE PERSISTENCE                        -->
+    <!-- =================================================================== -->
+    <script>
+        const ATTENDANCE_DB_KEY = 'edusphere_rkgit_attendance_db_v1';
+        const STUDENT_SESSION_KEY = 'edusphere_att_student_session_v1';
+        const TEACHER_SESSION_KEY = 'edusphere_att_teacher_session_v1';
+
+        const TEACHER_ACCOUNTS = [
+            { teacherId: 'FAC2026_ATT', password: 'attend123', name: 'Dr. Rajesh Verma (Senior Faculty)' },
+            { teacherId: 'PROF_RKGIT', password: 'rkgit123', name: 'Prof. Anjali Tiwari (Academic Coordinator)' }
+        ];
+
+        const DEFAULT_ATTENDANCE_DB = {
+            students: [
+                {
+                    id: 'STU2026_101',
+                    password: 'student123',
+                    name: 'Aarav Sharma',
+                    course: 'BTech',
+                    branch: 'Computer Science & Engineering',
+                    semester: 'Semester 3',
+                    subjects: {
+                       
+                    }
+                },
+                {
+                    id: 'STU2026_102',
+                    password: 'student123',
+                    name: 'Priya Verma',
+                    course: 'BTech',
+                    branch: 'Computer Science & Engineering',
+                    semester: 'Semester 3',
+                    subjects: {
+                       
+                    }
+                },
+                {
+                    id: '2501530100045',
+                    password: 'student123',
+                    name: 'Harsh Mani Pandey',
+                    course: 'BTech',
+                    branch: 'Computer Science & Engineering',
+                    semester: 'Semester 3',
+                    subjects: {
+                        
+                    }
+                }
+            ]
+        };
+
+        let attendanceDB = loadAttendanceDB();
+        let activeStudentId = null;
+        let activeTeacher = null;
+        let activePortalView = 'student'; // 'student' | 'teacher'
+        let activeStudentSubPage = 'overview'; // 'overview' | 'eligibility'
+        let pendingDeniedTargetRole = null;
+
+        function loadAttendanceDB() {
+            try {
+                const raw = localStorage.getItem(ATTENDANCE_DB_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                // Fallback to seeded data
+            }
+            const clone = JSON.parse(JSON.stringify(DEFAULT_ATTENDANCE_DB));
+            localStorage.setItem(ATTENDANCE_DB_KEY, JSON.stringify(clone));
+            return clone;
+        }
+
+        function saveAttendanceDB() {
+            localStorage.setItem(ATTENDANCE_DB_KEY, JSON.stringify(attendanceDB));
+        }
+
+        // ===================================================================
+        // TOAST & ALERT HELPERS
+        // ===================================================================
+        function showToast(message, type = 'info') {
+            const stack = document.getElementById('toastStack');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-500',
+                error: 'bg-rose-900 text-white border-rose-500',
+                info: 'bg-slate-900 text-white border-indigo-500'
+            };
+            toast.className = `toast-enter pointer-events-auto border-l-4 rounded-xl px-4 py-3 text-xs font-bold shadow-xl ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            stack.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
+
+        function showTopAlert(message, type = 'error') {
+            const banner = document.getElementById('topAlertBanner');
+            const box = document.getElementById('topAlertBox');
+            const text = document.getElementById('topAlertText');
+            banner.classList.remove('hidden');
+            text.textContent = message;
+
+            if (type === 'error') {
+                box.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold shadow-sm flex items-center justify-between gap-3 bg-rose-50 text-rose-900 border-rose-400';
+            } else if (type === 'success') {
+                box.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold shadow-sm flex items-center justify-between gap-3 bg-emerald-50 text-emerald-900 border-emerald-400';
+            } else {
+                box.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold shadow-sm flex items-center justify-between gap-3 bg-indigo-50 text-indigo-900 border-indigo-400';
+            }
+        }
+
+        function hideTopAlert() {
+            document.getElementById('topAlertBanner').classList.add('hidden');
+        }
+
+        // ===================================================================
+        // STRICT TWO-WAY ROLE LOCKING & ACCESS CONTROL
+        // ===================================================================
+        function handlePortalTabClick(targetRole) {
+            if (targetRole === 'teacher' && activeStudentId) {
+                const st = attendanceDB.students.find(s => s.id === activeStudentId);
+                openAccessDeniedModal(
+                    'Access Denied — Students Cannot Open Teacher Portal',
+                    'You are currently logged in as a STUDENT. Students are strictly prohibited from accessing the Teacher Portal. Please logout from your Student account first if you need to sign in as a Teacher.',
+                    `Student: ${st ? st.name : activeStudentId} (${activeStudentId})`,
+                    'teacher'
+                );
+                return;
+            }
+
+            if (targetRole === 'student' && activeTeacher) {
+                openAccessDeniedModal(
+                    'Access Denied — Teachers Cannot Open Student Portal',
+                    'You are currently logged in as a TEACHER. Teachers are strictly prohibited from accessing the Student Portal while in a Teacher session. Please logout from your Teacher account first if you need to sign in as a Student.',
+                    `Teacher: ${activeTeacher.name} (${activeTeacher.teacherId})`,
+                    'student'
+                );
+                return;
+            }
+
+            setPortalView(targetRole);
+        }
+
+        function openAccessDeniedModal(title, message, sessionInfo, targetRole) {
+            pendingDeniedTargetRole = targetRole;
+            document.getElementById('deniedModalTitle').innerHTML = `<span>🚫</span> ${title}`;
+            document.getElementById('deniedModalMessage').textContent = message;
+            document.getElementById('deniedModalSessionInfo').textContent = sessionInfo;
+            document.getElementById('deniedLogoutAndSwitchBtn').textContent =
+                targetRole === 'teacher' ? 'Logout Student & Go to Teacher Login' : 'Logout Teacher & Go to Student Login';
+            document.getElementById('accessDeniedModal').classList.remove('hidden');
+            showTopAlert(message, 'error');
+        }
+
+        function closeAccessDeniedModal() {
+            pendingDeniedTargetRole = null;
+            document.getElementById('accessDeniedModal').classList.add('hidden');
+        }
+
+        function logoutAndOpenTargetLogin() {
+            const target = pendingDeniedTargetRole || (activeStudentId ? 'teacher' : 'student');
+            closeAccessDeniedModal();
+            activeStudentId = null;
+            activeTeacher = null;
+            localStorage.removeItem(STUDENT_SESSION_KEY);
+            localStorage.removeItem(TEACHER_SESSION_KEY);
+            setPortalView(target);
+            showToast(`Logged out previous session. Switched to ${target === 'teacher' ? 'Teacher' : 'Student'} Login.`, 'info');
+        }
+
+        function logoutActiveSession() {
+            if (activeStudentId) {
+                activeStudentId = null;
+                localStorage.removeItem(STUDENT_SESSION_KEY);
+                setPortalView('student');
+                showToast('Student logged out securely.', 'info');
+            } else if (activeTeacher) {
+                activeTeacher = null;
+                localStorage.removeItem(TEACHER_SESSION_KEY);
+                setPortalView('teacher');
+                showToast('Teacher logged out securely.', 'info');
+            }
+        }
+
+        function setPortalView(mode) {
+            // Hard guard against cross-role rendering
+            if (mode === 'teacher' && activeStudentId) {
+                handlePortalTabClick('teacher');
+                return;
+            }
+            if (mode === 'student' && activeTeacher) {
+                handlePortalTabClick('student');
+                return;
+            }
+
+            activePortalView = mode;
+            const studentSec = document.getElementById('studentPortalSection');
+            const teacherSec = document.getElementById('teacherPortalSection');
+            const navStu = document.getElementById('topNavStudent');
+            const navTea = document.getElementById('topNavTeacher');
+            const rolePill = document.getElementById('headerRolePill');
+
+            if (mode === 'student') {
+                studentSec.classList.remove('hidden');
+                teacherSec.classList.add('hidden');
+                navStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow';
+                navTea.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+
+                if (activeStudentId) {
+                    rolePill.textContent = 'Student Locked';
+                    document.getElementById('studentLoginContainer').classList.add('hidden');
+                    document.getElementById('studentDashboardContainer').classList.remove('hidden');
+                    renderStudentPortalData();
+                } else {
+                    rolePill.textContent = 'Student Login';
+                    document.getElementById('studentLoginContainer').classList.remove('hidden');
+                    document.getElementById('studentDashboardContainer').classList.add('hidden');
+                    switchStudentAuthMode('login');
+                }
+            } else {
+                teacherSec.classList.remove('hidden');
+                studentSec.classList.add('hidden');
+                navTea.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow';
+                navStu.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+
+                if (activeTeacher) {
+                    rolePill.textContent = 'Teacher Locked';
+                    document.getElementById('teacherLoginContainer').classList.add('hidden');
+                    document.getElementById('teacherDashboardContainer').classList.remove('hidden');
+                    document.getElementById('teacherDashIdBadge').textContent = `ID: ${activeTeacher.teacherId}`;
+                    document.getElementById('teacherDashNameHeading').textContent = activeTeacher.name;
+                    ensureDefaultDate();
+                    renderTeacherAttendanceRoster();
+                } else {
+                    rolePill.textContent = 'Teacher Login';
+                    document.getElementById('teacherLoginContainer').classList.remove('hidden');
+                    document.getElementById('teacherDashboardContainer').classList.add('hidden');
+                }
+            }
+
+            syncHeaderUserChip();
+        }
+
+        function syncHeaderUserChip() {
+            const chip = document.getElementById('headerActiveUserChip');
+            const logoutBtn = document.getElementById('headerLogoutBtn');
+
+            if (activeStudentId) {
+                const st = attendanceDB.students.find(s => s.id === activeStudentId);
+                chip.textContent = `Student: ${st ? st.name : activeStudentId} (${activeStudentId})`;
+                chip.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else if (activeTeacher) {
+                chip.textContent = `Teacher: ${activeTeacher.name} (${activeTeacher.teacherId})`;
+                chip.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                chip.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        function showPreLoginTeacherView() {
+            if (activeStudentId) {
+                handlePortalTabClick('teacher');
+                return;
+            }
+            setPortalView('teacher');
+        }
+
+        function showPreLoginStudentView() {
+            if (activeTeacher) {
+                handlePortalTabClick('student');
+                return;
+            }
+            setPortalView('student');
+        }
+
+        // ===================================================================
+        // STUDENT AUTHENTICATION & ATTENDANCE / 75% ELIGIBILITY ENGINE
+        // ===================================================================
+        function switchStudentAuthMode(mode) {
+            const loginForm = document.getElementById('studentLoginForm');
+            const regForm = document.getElementById('studentRegisterForm');
+            const demoBox = document.getElementById('studentDemoCards');
+            const tabLogin = document.getElementById('stuAuthTabLogin');
+            const tabReg = document.getElementById('stuAuthTabRegister');
+
+            if (mode === 'login') {
+                loginForm.classList.remove('hidden');
+                demoBox.classList.remove('hidden');
+                regForm.classList.add('hidden');
+                tabLogin.className = 'py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow transition';
+                tabReg.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            } else {
+                regForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                demoBox.classList.add('hidden');
+                tabReg.className = 'py-2 rounded-lg text-xs font-bold bg-slate-900 text-white shadow transition';
+                tabLogin.className = 'py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+            }
+        }
+
+        function fillStudentDemo(id, pass) {
+            document.getElementById('stuLoginId').value = id;
+            document.getElementById('stuLoginPassword').value = pass;
+            document.getElementById('studentLoginError').classList.add('hidden');
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const id = document.getElementById('stuLoginId').value.trim();
+            const password = document.getElementById('stuLoginPassword').value;
+            const errEl = document.getElementById('studentLoginError');
+
+            const student = attendanceDB.students.find(
+                s => s.id.toLowerCase() === id.toLowerCase()
+            );
+
+            if (!student) {
+                errEl.textContent = `No student found with ID "${id}". Try STU2026_101 or STU2026_102, or register a new student account.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            if ((student.password || 'student123') !== password) {
+                errEl.textContent = 'Invalid password for this Student ID.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            activeStudentId = student.id;
+            activeTeacher = null;
+            localStorage.setItem(STUDENT_SESSION_KEY, student.id);
+            localStorage.removeItem(TEACHER_SESSION_KEY);
+            activeStudentSubPage = 'overview';
+            hideTopAlert();
+            setPortalView('student');
+            showToast(`Welcome ${student.name}! Viewing your attendance & 75% exam eligibility.`, 'success');
+        }
+
+        function handleStudentRegister(event) {
+            event.preventDefault();
+            const id = document.getElementById('stuRegId').value.trim();
+            const name = document.getElementById('stuRegName').value.trim();
+            const course = document.getElementById('stuRegCourse').value;
+            const branch = document.getElementById('stuRegBranch').value.trim();
+            const semester = document.getElementById('stuRegSem').value;
+            const password = document.getElementById('stuRegPassword').value;
+
+            if (attendanceDB.students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+                showToast(`Student ID "${id}" already exists. Please log in instead.`, 'error');
+                switchStudentAuthMode('login');
+                document.getElementById('stuLoginId').value = id;
+                return;
+            }
+
+            const newStudent = {
+                id,
+                password,
+                name,
+                course,
+                branch,
+                semester,
+                subjects: {
+                    'Core Subject I': { attended: 15, total: 20, lastStatus: 'Present', lastDate: new Date().toISOString().slice(0, 10) }
+                }
+            };
+
+            attendanceDB.students.push(newStudent);
+            saveAttendanceDB();
+            activeStudentId = newStudent.id;
+            activeTeacher = null;
+            localStorage.setItem(STUDENT_SESSION_KEY, newStudent.id);
+            localStorage.removeItem(TEACHER_SESSION_KEY);
+            activeStudentSubPage = 'overview';
+            setPortalView('student');
+            showToast(`Registered ${name} (${id}) in ${course} — ${branch}.`, 'success');
+        }
+
+        function switchStudentSubPage(subPage) {
+            activeStudentSubPage = subPage;
+            const overviewEl = document.getElementById('studentOverviewSubPage');
+            const eligEl = document.getElementById('studentEligibilitySubPage');
+            const btnOver = document.getElementById('stuSubPageOverviewBtn');
+            const btnElig = document.getElementById('stuSubPageEligibilityBtn');
+
+            if (subPage === 'overview') {
+                overviewEl.classList.remove('hidden');
+                eligEl.classList.add('hidden');
+                btnOver.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition';
+                btnElig.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition';
+            } else {
+                eligEl.classList.remove('hidden');
+                overviewEl.classList.add('hidden');
+                btnElig.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-indigo-600 text-white shadow transition';
+                btnOver.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-xl text-xs font-extrabold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition';
+            }
+            renderStudentPortalData();
+        }
+
+        function computeStudentAttendanceSummary(student) {
+            const entries = Object.entries(student.subjects || {});
+            let totalAttended = 0;
+            let totalClasses = 0;
+
+            const subjectRows = entries.map(([subjectName, rec]) => {
+                const attended = Math.max(0, parseInt(rec.attended, 10) || 0);
+                const total = Math.max(0, parseInt(rec.total, 10) || 0);
+                const pct = total > 0 ? (attended / total) * 100 : 0;
+                const eligible = pct >= 75.0;
+                totalAttended += attended;
+                totalClasses += total;
+
+                // Minimum additional consecutive classes needed to reach >= 75%
+                let neededFor75 = 0;
+                if (pct < 75.0) {
+                    const diff = 3 * total - 4 * attended;
+                    neededFor75 = Math.max(1, Math.ceil(diff));
+                }
+
+                return {
+                    subjectName,
+                    attended,
+                    total,
+                    pct,
+                    eligible,
+                    neededFor75,
+                    lastStatus: rec.lastStatus || 'Recorded',
+                    lastDate: rec.lastDate || '-'
+                };
+            });
+
+            const overallPct = totalClasses > 0 ? (totalAttended / totalClasses) * 100 : 0;
+            const overallEligible = overallPct >= 75.0;
+            let overallNeededClasses = 0;
+            if (!overallEligible) {
+                overallNeededClasses = Math.max(1, Math.ceil(3 * totalClasses - 4 * totalAttended));
+            }
+
+            return {
+                subjectRows,
+                totalAttended,
+                totalClasses,
+                overallPct,
+                overallEligible,
+                overallNeededClasses
+            };
+        }
+
+        function renderStudentPortalData() {
+            if (!activeStudentId) return;
+            attendanceDB = loadAttendanceDB();
+            const student = attendanceDB.students.find(s => s.id === activeStudentId);
+            if (!student) {
+                logoutActiveSession();
+                return;
+            }
+
+            document.getElementById('stuDashIdBadge').textContent = `Roll / ID: ${student.id}`;
+            document.getElementById('stuDashNameHeading').textContent = student.name;
+            document.getElementById('stuDashProgramMeta').textContent =
+                `Course: ${student.course} • Branch: ${student.branch} • ${student.semester}`;
+
+            const summary = computeStudentAttendanceSummary(student);
+            const pctStr = `${summary.overallPct.toFixed(1)}%`;
+
+            // Overview KPIs
+            const kpiPct = document.getElementById('kpiOverallPct');
+            kpiPct.textContent = pctStr;
+            kpiPct.className = `text-3xl font-black mt-1 ${summary.overallEligible ? 'text-emerald-600' : 'text-rose-600'}`;
+
+            document.getElementById('kpiOverallClasses').textContent =
+                `${summary.totalAttended} / ${summary.totalClasses} classes attended`;
+
+            const kpiBadge = document.getElementById('kpiEligibilityBadge');
+            const kpiSub = document.getElementById('kpiEligibilitySubtext');
+            if (summary.overallEligible) {
+                kpiBadge.textContent = 'ELIGIBLE FOR EXAM';
+                kpiBadge.className = 'text-xs font-extrabold mt-2 inline-block px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                kpiSub.textContent = 'Meets >= 75.0% requirement';
+            } else {
+                kpiBadge.textContent = 'NOT ELIGIBLE TO GIVE EXAM';
+                kpiBadge.className = 'text-xs font-extrabold mt-2 inline-block px-3 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+                kpiSub.textContent = `Attendance < 75% (Need ~${summary.overallNeededClasses} more classes)`;
+            }
+
+            document.getElementById('kpiSubjectCount').textContent = String(summary.subjectRows.length);
+
+            const lowBanner = document.getElementById('overviewLowAttendanceBanner');
+            if (!summary.overallEligible) {
+                lowBanner.classList.remove('hidden');
+            } else {
+                lowBanner.classList.add('hidden');
+            }
+
+            // Subject Cards & Table Rows
+            const cardsGrid = document.getElementById('studentSubjectCardsGrid');
+            const tbody = document.getElementById('studentSubjectTableBody');
+            cardsGrid.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (summary.subjectRows.length === 0) {
+                cardsGrid.innerHTML = `<div class="col-span-full p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">No subject attendance records uploaded yet for your ID.</div>`;
+                tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-slate-500">No attendance records available.</td></tr>`;
+            } else {
+                summary.subjectRows.forEach(row => {
+                    const card = document.createElement('div');
+                    card.className = `rounded-xl p-4 border ${row.eligible ? 'bg-slate-50 border-slate-200' : 'bg-rose-50/50 border-rose-200'} space-y-2`;
+                    card.innerHTML = `
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <div class="text-sm font-extrabold text-slate-900">${row.subjectName}</div>
+                                <div class="text-[11px] text-slate-500">${student.course} &bull; ${student.branch}</div>
+                            </div>
+                            <span class="text-sm font-black ${row.eligible ? 'text-emerald-600' : 'text-rose-600'}">${row.pct.toFixed(1)}%</span>
+                        </div>
+                        <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+                            <div class="h-full ${row.eligible ? 'bg-emerald-500' : 'bg-rose-500'}" style="width: ${Math.min(100, row.pct).toFixed(1)}%"></div>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] font-semibold">
+                            <span class="text-slate-600">${row.attended} / ${row.total} classes</span>
+                            <span class="${row.eligible ? 'text-emerald-700 font-bold' : 'text-rose-700 font-extrabold'}">
+                                ${row.eligible ? '✓ >=75% Eligible' : '✕ <75% Not Eligible'}
+                            </span>
+                        </div>
+                    `;
+                    cardsGrid.appendChild(card);
+
+                    const tr = document.createElement('tr');
+                    tr.className = 'border-b border-slate-200 hover:bg-slate-50';
+                    tr.innerHTML = `
+                        <td class="p-3 font-bold text-slate-900 border-r">${row.subjectName}</td>
+                        <td class="p-3 text-slate-600 border-r">${student.course} &bull; ${student.branch}</td>
+                        <td class="p-3 text-center font-bold border-r">${row.attended}</td>
+                        <td class="p-3 text-center font-bold border-r">${row.total}</td>
+                        <td class="p-3 text-center font-black border-r ${row.eligible ? 'text-emerald-600' : 'text-rose-600'}">${row.pct.toFixed(1)}%</td>
+                        <td class="p-3 text-center border-r">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${row.eligible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${row.eligible ? 'Eligible' : 'Not Eligible (<75%)'}
+                            </span>
+                        </td>
+                        <td class="p-3 text-slate-500">${row.lastStatus} (${row.lastDate})</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            // Dedicated Exam Eligibility (75% Rule) Page Content
+            renderExamEligibilityPage(student, summary);
+        }
+
+        function renderExamEligibilityPage(student, summary) {
+            const verdictCard = document.getElementById('eligibilityVerdictCard');
+            const pctFormatted = `${summary.overallPct.toFixed(1)}%`;
+
+            if (summary.overallEligible) {
+                verdictCard.className = 'rounded-2xl p-6 border-2 bg-emerald-50 border-emerald-500 space-y-4';
+                verdictCard.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-black shrink-0 shadow">
+                                ✓
+                            </div>
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                    75% Attendance Criterion Met
+                                </span>
+                                <h4 class="text-xl font-black text-emerald-950 mt-1">ELIGIBLE FOR EXAMINATION</h4>
+                                <p class="text-xs sm:text-sm text-emerald-900 mt-0.5">
+                                    Your overall attendance is <strong>${pctFormatted}</strong> (${summary.totalAttended} of ${summary.totalClasses} classes), which satisfies the required <strong>75.0%</strong> minimum attendance rule.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-emerald-300 rounded-xl px-4 py-3 text-center shrink-0">
+                            <div class="text-xs font-bold uppercase text-slate-500">Exam Pass</div>
+                            <div class="text-sm font-black text-emerald-700 mt-0.5">APPROVED</div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const deficitPct = (75.0 - summary.overallPct).toFixed(1);
+                verdictCard.className = 'rounded-2xl p-6 border-2 bg-rose-50 border-rose-600 space-y-4';
+                verdictCard.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="flex items-start gap-3.5">
+                            <div class="w-12 h-12 rounded-2xl bg-rose-600 text-white flex items-center justify-center text-2xl font-black shrink-0 shadow">
+                                ✕
+                            </div>
+                            <div>
+                                <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[11px] font-extrabold uppercase tracking-wider">
+                                    Below 75% Mandatory Requirement
+                                </span>
+                                <h4 class="text-xl font-black text-rose-950 mt-1">NOT ELIGIBLE TO GIVE EXAM</h4>
+                                <p class="text-xs sm:text-sm text-rose-900 mt-0.5 leading-relaxed">
+                                    Your current attendance is <strong>${pctFormatted}</strong> (${summary.totalAttended} of ${summary.totalClasses} classes), which is <strong>${deficitPct}% below</strong> the required <strong>75.0%</strong> attendance rule. Because your attendance is less than 75%, you are <strong>not eligible to give the exam</strong>.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="bg-white border border-rose-300 rounded-xl px-4 py-3 text-center shrink-0">
+                            <div class="text-xs font-bold uppercase text-rose-600">Classes Needed</div>
+                            <div class="text-lg font-black text-rose-700 mt-0.5">+${summary.overallNeededClasses}</div>
+                            <div class="text-[10px] text-slate-500">consecutive classes</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            const checkList = document.getElementById('eligibilitySubjectCheckList');
+            checkList.innerHTML = '';
+            summary.subjectRows.forEach(sub => {
+                const item = document.createElement('div');
+                item.className = `p-4 rounded-xl border flex items-center justify-between gap-3 ${sub.eligible ? 'bg-white border-emerald-200' : 'bg-white border-rose-300'}`;
+                item.innerHTML = `
+                    <div>
+                        <div class="text-xs font-extrabold text-slate-900">${sub.subjectName}</div>
+                        <div class="text-[11px] text-slate-500">
+                            ${sub.attended}/${sub.total} attended &bull;
+                            ${sub.eligible ? '<span class="text-emerald-700 font-bold">Above 75% cutoff</span>' : `<span class="text-rose-700 font-bold">Need ${sub.neededFor75} more consecutive class(es) for 75%</span>`}
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-sm font-black ${sub.eligible ? 'text-emerald-600' : 'text-rose-600'}">${sub.pct.toFixed(1)}%</div>
+                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded-full ${sub.eligible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${sub.eligible ? 'ELIGIBLE' : 'NOT ELIGIBLE'}
+                        </span>
+                    </div>
+                `;
+                checkList.appendChild(item);
+            });
+
+            updateEligibilitySimulator(summary);
+        }
+
+        function updateEligibilitySimulator(precomputedSummary = null) {
+            if (!activeStudentId) return;
+            const student = attendanceDB.students.find(s => s.id === activeStudentId);
+            if (!student) return;
+            const summary = precomputedSummary || computeStudentAttendanceSummary(student);
+
+            const extraAttended = parseInt(document.getElementById('simUpcomingClasses').value, 10) || 0;
+            document.getElementById('simClassesLabel').textContent = String(extraAttended);
+
+            const simAttended = summary.totalAttended + extraAttended;
+            const simTotal = summary.totalClasses + extraAttended;
+            const simPct = simTotal > 0 ? (simAttended / simTotal) * 100 : 0;
+            const simEligible = simPct >= 75.0;
+
+            const box = document.getElementById('simResultBox');
+            box.innerHTML = `
+                <div class="font-bold text-slate-800">Simulated Attendance: <span class="font-black ${simEligible ? 'text-emerald-600' : 'text-rose-600'}">${simPct.toFixed(1)}%</span> (${simAttended}/${simTotal})</div>
+                <div class="text-[11px] font-extrabold mt-0.5 ${simEligible ? 'text-emerald-700' : 'text-rose-700'}">
+                    ${simEligible ? '✓ Would reach >= 75% (Eligible for Exam)' : '✕ Still < 75% (Not Eligible to Give Exam)'}
+                </div>
+            `;
+        }
+
+        // ===================================================================
+        // TEACHER PORTAL: ATTENDANCE MARKING & STUDENT REGISTRATION
+        // ===================================================================
+        function fillTeacherDemo(id, pass) {
+            document.getElementById('teacherLoginId').value = id;
+            document.getElementById('teacherLoginPassword').value = pass;
+            document.getElementById('teacherLoginError').classList.add('hidden');
+        }
+
+        function handleTeacherLogin(event) {
+            event.preventDefault();
+            if (activeStudentId) {
+                handlePortalTabClick('teacher');
+                return;
+            }
+
+            const id = document.getElementById('teacherLoginId').value.trim();
+            const password = document.getElementById('teacherLoginPassword').value;
+            const errEl = document.getElementById('teacherLoginError');
+
+            const account = TEACHER_ACCOUNTS.find(
+                t => t.teacherId.toLowerCase() === id.toLowerCase() && t.password === password
+            );
+
+            if (!account) {
+                errEl.textContent = 'Invalid Teacher ID or Password. Use FAC2026_ATT / attend123 to sign in.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            activeTeacher = { teacherId: account.teacherId, name: account.name };
+            activeStudentId = null;
+            localStorage.setItem(TEACHER_SESSION_KEY, JSON.stringify(activeTeacher));
+            localStorage.removeItem(STUDENT_SESSION_KEY);
+            hideTopAlert();
+            setPortalView('teacher');
+            showToast(`Signed in as ${account.name}. Ready to mark attendance.`, 'success');
+        }
+
+        function ensureDefaultDate() {
+            const dateInput = document.getElementById('attDateInput');
+            if (dateInput && !dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+        }
+
+        function getCurrentTeacherContext() {
+            const course = document.getElementById('attCourseSelect').value;
+            const branch = (document.getElementById('attBranchInput').value || '').trim() || 'General Branch';
+            const subject = (document.getElementById('attSubjectInput').value || '').trim() || 'General Subject';
+            const date = document.getElementById('attDateInput').value || new Date().toISOString().slice(0, 10);
+            const sessionType = document.getElementById('attSessionSelect').value;
+            const showAll = document.getElementById('showAllStudentsToggle').checked;
+            return { course, branch, subject, date, sessionType, showAll };
+        }
+
+        function renderTeacherAttendanceRoster() {
+            if (!activeTeacher) return;
+            attendanceDB = loadAttendanceDB();
+            const ctx = getCurrentTeacherContext();
+
+            document.getElementById('rosterContextSubtitle').textContent =
+                `Course: ${ctx.course} • Typed Branch: "${ctx.branch}" • Typed Subject: "${ctx.subject}" • Session: ${ctx.sessionType}`;
+
+            const tbody = document.getElementById('teacherRosterTableBody');
+            tbody.innerHTML = '';
+
+            const typedBranchLower = ctx.branch.toLowerCase();
+            const filteredStudents = attendanceDB.students.filter(st => {
+                if (ctx.showAll) return true;
+                const sameCourse = st.course.toLowerCase() === ctx.course.toLowerCase();
+                const stBranchLower = (st.branch || '').toLowerCase();
+                const branchMatch = !typedBranchLower || stBranchLower.includes(typedBranchLower) || typedBranchLower.includes(stBranchLower);
+                return sameCourse && branchMatch;
+            });
+
+            if (filteredStudents.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="8" class="p-6 text-center text-slate-500">
+                            No students match Course <strong>${ctx.course}</strong> and Branch "<strong>${ctx.branch}</strong>". Add a student above or check "Show students from all courses/branches in roster".
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filteredStudents.forEach(st => {
+                const subRec = st.subjects?.[ctx.subject] || { attended: 0, total: 0, lastStatus: 'Present' };
+                const attendedVal = parseInt(subRec.attended, 10) || 0;
+                const totalVal = parseInt(subRec.total, 10) || 0;
+                const currentStatus = subRec.lastStatus || 'Present';
+                const pct = totalVal > 0 ? (attendedVal / totalVal) * 100 : 0;
+                const eligible = pct >= 75.0;
+
+                const tr = document.createElement('tr');
+                tr.className = 'border-b border-slate-200 hover:bg-slate-50';
+                tr.dataset.studentId = st.id;
+                tr.innerHTML = `
+                    <td class="p-2.5 font-mono font-bold text-slate-900 border-r">${st.id}</td>
+                    <td class="p-2.5 font-bold text-slate-800 border-r">
+                        ${st.name}
+                        <div class="text-[10px] font-medium text-slate-500">${st.semester}</div>
+                    </td>
+                    <td class="p-2.5 text-slate-600 border-r">
+                        <span class="font-bold text-slate-800">${st.course}</span> &bull; ${st.branch}
+                    </td>
+                    <td class="p-2.5 text-center border-r">
+                        <select id="status_${st.id}" onchange="onRosterStatusChange('${st.id}')" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="Present" ${currentStatus === 'Present' ? 'selected' : ''}>Present</option>
+                            <option value="Absent" ${currentStatus === 'Absent' ? 'selected' : ''}>Absent</option>
+                            <option value="Late" ${currentStatus === 'Late' ? 'selected' : ''}>Late</option>
+                        </select>
+                    </td>
+                    <td class="p-2.5 text-center border-r">
+                        <input type="number" min="0" value="${attendedVal}" id="att_${st.id}" oninput="recalcRosterRowPct('${st.id}')" class="w-16 text-center border border-slate-300 rounded-lg px-2 py-1 font-bold">
+                    </td>
+                    <td class="p-2.5 text-center border-r">
+                        <input type="number" min="0" value="${totalVal}" id="tot_${st.id}" oninput="recalcRosterRowPct('${st.id}')" class="w-16 text-center border border-slate-300 rounded-lg px-2 py-1 font-bold">
+                    </td>
+                    <td class="p-2.5 text-center font-black border-r ${eligible ? 'text-emerald-600' : 'text-rose-600'}" id="pct_${st.id}">
+                        ${pct.toFixed(1)}%
+                    </td>
+                    <td class="p-2.5 text-center" id="elig_${st.id}">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${eligible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${eligible ? 'Eligible (>=75%)' : 'Not Eligible (<75%)'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function onRosterStatusChange(studentId) {
+            // Helper when teacher toggles status dropdown
+            recalcRosterRowPct(studentId);
+        }
+
+        function markAllRosterStatus(statusValue) {
+            const rows = document.querySelectorAll('#teacherRosterTableBody tr[data-student-id]');
+            rows.forEach(tr => {
+                const sid = tr.dataset.studentId;
+                const sel = document.getElementById(`status_${sid}`);
+                const attInput = document.getElementById(`att_${sid}`);
+                const totInput = document.getElementById(`tot_${sid}`);
+                if (sel && attInput && totInput) {
+                    const prevStatus = sel.value;
+                    sel.value = statusValue;
+
+                    // If switching from Absent to Present, increment attended if total already increased
+                    let att = parseInt(attInput.value, 10) || 0;
+                    let tot = parseInt(totInput.value, 10) || 0;
+                    if (statusValue === 'Present' && prevStatus !== 'Present' && att < tot) {
+                        attInput.value = String(att + 1);
+                    }
+                    recalcRosterRowPct(sid);
+                }
+            });
+            showToast(`Marked all visible students as ${statusValue}.`, 'info');
+        }
+
+        function recalcRosterRowPct(studentId) {
+            const attInput = document.getElementById(`att_${studentId}`);
+            const totInput = document.getElementById(`tot_${studentId}`);
+            const pctCell = document.getElementById(`pct_${studentId}`);
+            const eligCell = document.getElementById(`elig_${studentId}`);
+            if (!attInput || !totInput || !pctCell || !eligCell) return;
+
+            let att = Math.max(0, parseInt(attInput.value, 10) || 0);
+            let tot = Math.max(0, parseInt(totInput.value, 10) || 0);
+            if (att > tot) {
+                tot = att;
+                totInput.value = String(tot);
+            }
+
+            const pct = tot > 0 ? (att / tot) * 100 : 0;
+            const eligible = pct >= 75.0;
+
+            pctCell.textContent = `${pct.toFixed(1)}%`;
+            pctCell.className = `p-2.5 text-center font-black border-r ${eligible ? 'text-emerald-600' : 'text-rose-600'}`;
+            eligCell.innerHTML = `
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${eligible ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                    ${eligible ? 'Eligible (>=75%)' : 'Not Eligible (<75%)'}
+                </span>
+            `;
+        }
+
+        function handleTeacherAddStudent(event) {
+            event.preventDefault();
+            if (!activeTeacher) return;
+
+            const id = document.getElementById('tNewStuId').value.trim();
+            const name = document.getElementById('tNewStuName').value.trim();
+            const course = document.getElementById('tNewStuCourse').value;
+            const branch = document.getElementById('tNewStuBranch').value.trim();
+            const semester = document.getElementById('tNewStuSem').value.trim() || 'Semester 3';
+            const password = document.getElementById('tNewStuPass').value.trim() || 'student123';
+
+            if (attendanceDB.students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+                showToast(`Student ID "${id}" already exists in the roster.`, 'error');
+                return;
+            }
+
+            const ctx = getCurrentTeacherContext();
+            attendanceDB.students.push({
+                id,
+                password,
+                name,
+                course,
+                branch,
+                semester,
+                subjects: {
+                    [ctx.subject]: { attended: 0, total: 0, lastStatus: 'Present', lastDate: ctx.date }
+                }
+            });
+
+            saveAttendanceDB();
+            document.getElementById('teacherAddStudentForm').reset();
+            document.getElementById('tNewStuCourse').value = course;
+            document.getElementById('tNewStuBranch').value = branch;
+            document.getElementById('tNewStuSem').value = semester;
+
+            renderTeacherAttendanceRoster();
+            showToast(`Added ${name} (${id}) to ${course} — ${branch}.`, 'success');
+        }
+
+        function uploadAndSaveAttendance() {
+            if (!activeTeacher) return;
+            const ctx = getCurrentTeacherContext();
+
+            if (!ctx.branch.trim() || !ctx.subject.trim()) {
+                showToast('Please type both Branch and Subject before saving attendance.', 'error');
+                return;
+            }
+
+            const rows = document.querySelectorAll('#teacherRosterTableBody tr[data-student-id]');
+            if (rows.length === 0) {
+                showToast('No students in the visible roster to save.', 'error');
+                return;
+            }
+
+            let savedCount = 0;
+            rows.forEach(tr => {
+                const sid = tr.dataset.studentId;
+                const student = attendanceDB.students.find(s => s.id === sid);
+                if (!student) return;
+
+                const statusEl = document.getElementById(`status_${sid}`);
+                const attEl = document.getElementById(`att_${sid}`);
+                const totEl = document.getElementById(`tot_${sid}`);
+                if (!statusEl || !attEl || !totEl) return;
+
+                const statusVal = statusEl.value;
+                let attVal = Math.max(0, parseInt(attEl.value, 10) || 0);
+                let totVal = Math.max(0, parseInt(totEl.value, 10) || 0);
+
+                // If teacher left counts at 0/0 when saving, record 1 class held
+                if (totVal === 0 && attVal === 0) {
+                    totVal = 1;
+                    attVal = statusVal === 'Absent' ? 0 : 1;
+                }
+                if (attVal > totVal) {
+                    totVal = attVal;
+                }
+
+                student.subjects = student.subjects || {};
+                student.subjects[ctx.subject] = {
+                    attended: attVal,
+                    total: totVal,
+                    lastStatus: statusVal,
+                    lastDate: ctx.date
+                };
+                savedCount++;
+            });
+
+            saveAttendanceDB();
+            renderTeacherAttendanceRoster();
+            showToast(`Uploaded & saved ${ctx.subject} (${ctx.course} — ${ctx.branch}) attendance for ${savedCount} student(s).`, 'success');
+        }
+
+        // ===================================================================
+        // INITIAL BOOTSTRAP ON LOAD
+        // ===================================================================
+        ensureDefaultDate();
+        try {
+            const savedStu = localStorage.getItem(STUDENT_SESSION_KEY);
+            const savedTea = localStorage.getItem(TEACHER_SESSION_KEY);
+
+            if (savedStu && attendanceDB.students.some(s => s.id === savedStu)) {
+                activeStudentId = savedStu;
+                setPortalView('student');
+            } else if (savedTea) {
+                activeTeacher = JSON.parse(savedTea);
+                setPortalView('teacher');
+            } else {
+                setPortalView('student');
+            }
+        } catch (e) {
+            setPortalView('student');
+        }
+    </script>
+</body>
+</html>
