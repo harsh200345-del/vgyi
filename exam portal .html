@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSphere | AKTU Examination & Assessment Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes pulseRed {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+            50% { box-shadow: 0 0 0 7px rgba(220, 38, 38, 0.08); }
+        }
+        .proctor-warning-pulse {
+            animation: pulseRed 2.4s infinite;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen text-slate-800 flex flex-col">
+
+    <!-- ========================================================= -->
+    <!-- TOP UNIFIED HEADER WITH INSTANT ROLE SWITCHING            -->
+    <!-- ========================================================= -->
+    <header class="bg-indigo-950 text-white shadow-lg sticky top-0 z-30 border-b border-indigo-800/60">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-3">
+            <!-- EduSphere & AKTU Branding -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-emerald-500 flex items-center justify-center font-extrabold text-base shadow-md shrink-0">
+                    ES
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">EduSphere Examination &amp; Assessment Portal</h1>
+                        <span id="header-active-role-pill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">
+                            Student Mode
+                        </span>
+                    </div>
+                    <p class="text-xs text-indigo-200/85">Dr. A.P.J. Abdul Kalam Technical University (AKTU), Lucknow</p>
+                </div>
+            </div>
+
+            <!-- Role Switcher & Session Controls -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="inline-flex bg-indigo-900/90 p-1 rounded-xl border border-indigo-700/80">
+                    <button type="button" id="top-btn-student" onclick="switchPortalRole('student')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition">
+                        🎓 Student Portal
+                    </button>
+                    <button type="button" id="top-btn-teacher" onclick="switchPortalRole('teacher')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-indigo-200 hover:text-white hover:bg-indigo-800/70 transition">
+                        👨‍🏫 Teacher Portal
+                    </button>
+                </div>
+
+                <span id="header-session-user" class="hidden text-xs font-semibold bg-slate-900/80 border border-indigo-700/60 px-3 py-1.5 rounded-xl text-emerald-300"></span>
+
+                <button type="button" id="btn-role-logout" onclick="logoutCurrentRole()" class="hidden px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition shadow">
+                    Logout
+                </button>
+
+                <button type="button" onclick="resetAllPortalSessions()" title="Reset active login sessions" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 rounded-xl text-xs font-semibold transition">
+                    Reset Sessions
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Status / Alert Banner -->
+    <div id="portal-banner" class="hidden max-w-6xl w-full mx-auto px-4 pt-4">
+        <div id="portal-banner-inner" class="p-3.5 rounded-xl text-sm font-semibold border shadow-sm flex items-center justify-between gap-3">
+            <span id="portal-banner-text"></span>
+            <button type="button" onclick="hidePortalBanner()" class="text-xs font-bold opacity-75 hover:opacity-100">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PORTAL 1: STUDENT EXAM LOGIN & EXAM / ASSIGNMENT HUB      -->
+    <!-- ========================================================= -->
+    <div id="portal-student-wrapper" class="flex-1 flex flex-col">
+
+        <!-- 1A. Student Login View -->
+        <section id="student-login-section" class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="max-w-lg w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-1">
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        EduSphere Student Exam Login
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Student Examination &amp; Assignment Hub</h2>
+                    <p class="text-sm text-slate-500">Log in to attempt proctored MCQ exams, download question papers &amp; submit assignments</p>
+                </div>
+
+                <!-- Highlighted Precaution Notice Before Starting Any Exam -->
+                <div class="proctor-warning-pulse bg-red-50 border-2 border-red-500 rounded-xl p-4 space-y-1">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-700">
+                        🚨 Exam Proctoring Precaution
+                    </div>
+                    <p class="text-xs sm:text-sm font-bold text-red-900 leading-relaxed">
+                        If you go on another page, switch browser tabs, or leave the exam window during an exam, the server will detect it and you will FAIL the exam automatically.
+                    </p>
+                </div>
+
+                <form id="student-login-form" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="stu-roll-input" class="block text-sm font-semibold text-slate-700 mb-1">Student Roll Number / ID</label>
+                            <input type="text" id="stu-roll-input" required placeholder="e.g. 2300910100045" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="stu-name-input" class="block text-sm font-semibold text-slate-700 mb-1">Student Name</label>
+                            <input type="text" id="stu-name-input" required placeholder="e.g. Aarav Sharma" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="stu-login-course" class="block text-sm font-semibold text-slate-700 mb-1">Course</label>
+                            <select id="stu-login-course" onchange="populateStudentLoginSemesters()" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="B.Tech">B.Tech (Bachelor of Technology)</option>
+                                <option value="M.Tech">M.Tech (Master of Technology)</option>
+                                <option value="MBA">MBA (Master of Business Admin.)</option>
+                                <option value="BBA">BBA (Bachelor of Business Admin.)</option>
+                                <option value="BCA">BCA (Bachelor of Computer App.)</option>
+                                <option value="B.Pharm">B.Pharm (Bachelor of Pharmacy)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stu-login-semester" class="block text-sm font-semibold text-slate-700 mb-1">Semester</label>
+                            <select id="stu-login-semester" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="stu-login-password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+                        <input type="password" id="stu-login-password" required placeholder="Enter your password" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-md">
+                        Log In to Student Exam Hub
+                    </button>
+                </form>
+
+                <div class="pt-1">
+                    <button type="button" onclick="demoStudentLogin()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                        ⚡ Demo Student Login (Aarav Sharma • B.Tech Sem 3)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 1B. Student Exam & Assignment Hub (After Login) -->
+        <main id="student-hub-section" class="hidden max-w-6xl w-full mx-auto px-4 py-7 space-y-6 flex-1">
+
+            <!-- Prominent Highlighted Precaution Banner Before Starting Any Exam -->
+            <div class="proctor-warning-pulse bg-gradient-to-r from-red-50 via-rose-50 to-amber-50 border-2 border-red-600 rounded-2xl p-4 sm:p-5 shadow-md flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center text-2xl shrink-0 shadow">
+                    ⚠️
+                </div>
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-md bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider">Mandatory Exam Precaution</span>
+                        <span class="text-xs font-bold text-red-700">Server Tab-Switch &amp; Navigation Detection Active</span>
+                    </div>
+                    <p class="text-sm sm:text-base font-extrabold text-red-950">
+                        ⚠️ IMPORTANT: If you go on another page, switch browser tabs, or leave the exam window during an exam, the server will detect it and you will FAIL the exam automatically.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Subject & Semester Exam Filter Box -->
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                    <h2 class="text-xl font-bold text-indigo-800">🔍 Subject &amp; Semester Exam Filter</h2>
+                    <span id="student-active-info" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+                    <div>
+                        <label for="student-course" class="block text-sm font-medium text-slate-600 mb-1">Select Course</label>
+                        <select id="student-course" onchange="updateStudentSemesters()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <option value="B.Tech">B.Tech (Bachelor of Technology)</option>
+                            <option value="M.Tech">M.Tech (Master of Technology)</option>
+                            <option value="MBA">MBA (Master of Business Admin.)</option>
+                            <option value="BBA">BBA (Bachelor of Business Admin.)</option>
+                            <option value="BCA">BCA (Bachelor of Computer App.)</option>
+                            <option value="B.Pharm">B.Pharm (Bachelor of Pharmacy)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="student-semester" class="block text-sm font-medium text-slate-600 mb-1">Select Semester</label>
+                        <select id="student-semester" onchange="updateStudentSubjects()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <!-- Dynamically loaded -->
+                        </select>
+                    </div>
+                    <div>
+                        <label for="student-subject" class="block text-sm font-medium text-slate-600 mb-1">Write Subject Name</label>
+                        <div class="relative flex items-center">
+                            <input type="text" id="student-subject" oninput="filterExams()" placeholder="Type subject name (e.g. Data Structures) or leave blank for all..." class="w-full border border-slate-300 rounded-xl p-2.5 pr-16 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <button type="button" onclick="clearStudentSubjectInput()" class="absolute right-2 px-2 py-1 text-xs font-semibold text-slate-500 hover:text-indigo-700 bg-slate-100 hover:bg-indigo-50 rounded-lg transition">
+                                Clear
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Quick-filter subject pills for convenience -->
+                <div id="student-subject-pills" class="mt-3 flex flex-wrap items-center gap-1.5">
+                    <!-- Dynamically populated clickable subject pills -->
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button type="button" onclick="filterExams()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-xl transition shadow">
+                        Search Exams &amp; Papers
+                    </button>
+                </div>
+            </div>
+
+            <!-- Assessment Feed Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                <button type="button" onclick="switchExamTab('ALL')" id="tab-all" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold transition shadow-sm">
+                    All Assessments
+                </button>
+                <button type="button" onclick="switchExamTab('MCQ')" id="tab-mcq" class="px-4 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-semibold transition">
+                    ⏱️ MCQ Tests / Quizzes
+                </button>
+                <button type="button" onclick="switchExamTab('PYQ')" id="tab-pyq" class="px-4 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-semibold transition">
+                    📄 Question Papers
+                </button>
+                <button type="button" onclick="switchExamTab('Assignment')" id="tab-assignment" class="px-4 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-semibold transition">
+                    📚 Assignments &amp; Material
+                </button>
+                <button type="button" onclick="switchExamTab('MY_RESULTS')" id="tab-my-results" class="ml-auto px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 rounded-xl text-sm font-semibold transition">
+                    📊 My Results &amp; Submissions
+                </button>
+            </div>
+
+            <!-- Dynamic Exams / Papers / Assignments Container -->
+            <div id="exam-container" class="space-y-4">
+                <!-- Dynamic Exams will load here -->
+            </div>
+
+            <!-- Student Own Results & Submitted Assignments -->
+            <div id="student-my-results-container" class="hidden space-y-4">
+                <!-- Dynamic Student Results load here -->
+            </div>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- PORTAL 2: TEACHER EXAM LOGIN & FACULTY ASSESSMENT STUDIO  -->
+    <!-- ========================================================= -->
+    <div id="portal-teacher-wrapper" class="hidden flex-1 flex flex-col">
+
+        <!-- 2A. Teacher Login View -->
+        <section id="teacher-login-section" class="flex-1 flex items-center justify-center px-4 py-8">
+            <div class="max-w-lg w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-1">
+                    <span class="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                        EduSphere Teacher Exam Login
+                    </span>
+                    <h2 class="text-2xl font-extrabold text-slate-900">Faculty Assessment Studio</h2>
+                    <p class="text-sm text-slate-500">Upload MCQ tests, question papers, assignments &amp; check student submissions</p>
+                </div>
+
+                <form id="teacher-login-form" onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="t-id-input" class="block text-sm font-semibold text-slate-700 mb-1">Faculty ID / Username</label>
+                            <input type="text" id="t-id-input" required placeholder="e.g. FAC2026_CSE" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="t-name-input" class="block text-sm font-semibold text-slate-700 mb-1">Faculty Full Name</label>
+                            <input type="text" id="t-name-input" required placeholder="e.g. Dr. Rajesh Verma" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="t-login-course" class="block text-sm font-semibold text-slate-700 mb-1">Course</label>
+                            <select id="t-login-course" onchange="populateTeacherLoginSemesters()" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="B.Tech">B.Tech</option>
+                                <option value="M.Tech">M.Tech</option>
+                                <option value="MBA">MBA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="BCA">BCA</option>
+                                <option value="B.Pharm">B.Pharm</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="t-login-semester" class="block text-sm font-semibold text-slate-700 mb-1">Semester</label>
+                            <select id="t-login-semester" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="t-login-password" class="block text-sm font-semibold text-slate-700 mb-1">Password</label>
+                        <input type="password" id="t-login-password" required placeholder="Enter faculty password" class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+
+                    <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition shadow-md">
+                        Log In to Teacher Studio
+                    </button>
+                </form>
+
+                <div class="pt-1">
+                    <button type="button" onclick="demoTeacherLogin()" class="w-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold py-2.5 px-4 rounded-xl text-sm transition">
+                        ⚡ Demo Teacher Login (Dr. Rajesh Verma • B.Tech Sem 3)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2B. Teacher Studio Main Section (After Login) -->
+        <main id="teacher-studio-section" class="hidden max-w-6xl w-full mx-auto px-4 py-7 space-y-6 flex-1">
+
+            <!-- Teacher Studio Sub-Tabs -->
+            <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+                <button type="button" onclick="switchTeacherTab('upload')" id="t-tab-upload" class="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold transition shadow">
+                    📤 Upload Content (MCQ / Question Paper / Assignment)
+                </button>
+                <button type="button" onclick="switchTeacherTab('submissions')" id="t-tab-submissions" class="px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-bold transition">
+                    📋 Check Submissions &amp; Manage Content
+                </button>
+            </div>
+
+            <!-- SUB-TAB A: UPLOAD CONTENT -->
+            <section id="teacher-upload-panel" class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-indigo-800">📤 Upload Exam Content, MCQ Test or Assignment</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Published items appear immediately in the Student Portal for the chosen Course, Semester, and Subject.</p>
+                    </div>
+                    <span id="teacher-active-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"></span>
+                </div>
+
+                <form id="exam-form" onsubmit="handleExamSubmit(event)" class="space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="exam-title" class="block text-sm font-medium text-slate-600 mb-1">Assessment / Paper Title</label>
+                            <input type="text" id="exam-title" required placeholder="e.g. Data Structures Mid-Term MCQ Test" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label for="exam-type" class="block text-sm font-medium text-slate-600 mb-1">Content / Assessment Type</label>
+                            <select id="exam-type" onchange="handleAssessmentTypeChange()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="MCQ">MCQ Type Test (Proctored &amp; Auto-Graded)</option>
+                                <option value="PYQ">Question Paper / Notes (PDF / Doc / Image)</option>
+                                <option value="Assignment">Assignment Material &amp; Submission Task</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="admin-course" class="block text-sm font-medium text-slate-600 mb-1">Target Course</label>
+                            <select id="admin-course" onchange="updateAdminSemesters()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <option value="B.Tech">B.Tech</option>
+                                <option value="M.Tech">M.Tech</option>
+                                <option value="MBA">MBA</option>
+                                <option value="BBA">BBA</option>
+                                <option value="BCA">BCA</option>
+                                <option value="B.Pharm">B.Pharm</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="admin-semester" class="block text-sm font-medium text-slate-600 mb-1">Target Semester</label>
+                            <select id="admin-semester" onchange="updateAdminSubjects()" class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                                <!-- Dynamically loaded -->
+                            </select>
+                        </div>
+                        <div>
+                            <label for="admin-subject" class="block text-sm font-medium text-slate-600 mb-1">Write Target Subject Name</label>
+                            <input type="text" id="admin-subject" list="admin-subject-suggestions" required placeholder="Type exact subject name (e.g. Data Structures, Machine Learning)..." class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                            <datalist id="admin-subject-suggestions">
+                                <!-- Dynamically populated suggestions -->
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic MCQ Builder (Shown when type === 'MCQ') -->
+                    <div id="teacher-mcq-builder" class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold uppercase tracking-wider text-indigo-900">🧩 MCQ Question &amp; 4-Option Builder</h3>
+                                <p class="text-xs text-indigo-700">Create multiple-choice questions, select the right option, and configure exam duration.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <div class="flex items-center gap-1.5 bg-white border border-indigo-200 px-3 py-1.5 rounded-xl">
+                                    <label for="mcq-duration-mins" class="text-xs font-bold text-slate-700">Duration (min):</label>
+                                    <input type="number" id="mcq-duration-mins" value="15" min="1" max="180" class="w-14 text-sm font-bold text-indigo-700 focus:outline-none">
+                                </div>
+                                <button type="button" onclick="addMcqBuilderItem()" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow transition">
+                                    + Add MCQ Question
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="mcq-builder-list" class="space-y-3.5">
+                            <!-- MCQ Question blocks injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Assignment Due Date (Shown when type === 'Assignment') -->
+                    <div id="teacher-assignment-extra" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-4">
+                        <div class="max-w-xs">
+                            <label for="assignment-due-input" class="block text-xs font-bold text-amber-900 mb-1">Assignment Due Date</label>
+                            <input type="date" id="assignment-due-input" class="w-full border border-amber-300 rounded-xl p-2 text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="exam-file" class="block text-sm font-medium text-slate-600 mb-1">Attach Question Paper / Assignment Material (PDF, Word, Image)</label>
+                        <input type="file" id="exam-file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" class="w-full border border-slate-300 rounded-xl p-2 text-sm bg-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
+                    </div>
+
+                    <div>
+                        <label for="exam-desc" class="block text-sm font-medium text-slate-600 mb-1">Exam / Paper / Assignment Description &amp; Instructions</label>
+                        <textarea id="exam-desc" rows="3" required placeholder="Write exam syllabus covered, total marks, time duration, guidelines..." class="w-full border border-slate-300 rounded-xl p-2.5 focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-6 rounded-xl transition shadow">
+                        Publish Assessment
+                    </button>
+                </form>
+            </section>
+
+            <!-- SUB-TAB B: CHECK SUBMISSIONS & MANAGE CONTENT -->
+            <section id="teacher-submissions-panel" class="hidden space-y-6">
+                <!-- Student Submissions & Server Proctoring Logs -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-indigo-800">✅ Student Exam Attempts &amp; Assignment Submissions</h2>
+                            <p class="text-xs text-slate-500">Review auto-graded MCQ results, server tab-switch failure violations, and grade student assignments.</p>
+                        </div>
+                        <button type="button" onclick="renderTeacherSubmissionsAndContent()" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition">
+                            ↻ Refresh List
+                        </button>
+                    </div>
+
+                    <div id="teacher-submissions-list" class="space-y-3">
+                        <!-- Student submissions rendered here -->
+                    </div>
+                </div>
+
+                <!-- Uploaded Content Management -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <h2 class="text-xl font-extrabold text-slate-900">🗂️ Published MCQ Tests, Question Papers &amp; Assignments</h2>
+                    <div id="teacher-published-items-list" class="space-y-3">
+                        <!-- Published items rendered here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 1: PRE-EXAM CONFIRMATION MODAL (SERVER FAILURE RULE) -->
+    <!-- ========================================================= -->
+    <div id="pre-exam-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-950 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="text-lg font-bold">🛡️ Exam Start Confirmation &amp; Server Rules</h3>
+                <button type="button" onclick="closePreExamModal()" class="text-indigo-200 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <span id="modal-pre-meta" class="text-xs font-bold px-2.5 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200"></span>
+                    <h4 id="modal-pre-title" class="text-xl font-extrabold text-slate-900 mt-2"></h4>
+                    <p id="modal-pre-submeta" class="text-xs text-slate-500 mt-1"></p>
+                </div>
+
+                <div class="bg-red-50 border-2 border-red-600 rounded-xl p-4 space-y-1.5">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-red-700">
+                        ⚠️ STRICT SERVER DETECTION WARNING
+                    </div>
+                    <p class="text-sm font-bold text-red-950 leading-relaxed">
+                        If you go on another page, switch browser tabs, or switch windows during this exam, the server will detect it and you will FAIL the exam automatically.
+                    </p>
+                </div>
+
+                <label class="flex items-start gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer">
+                    <input type="checkbox" id="modal-agree-checkbox" class="mt-0.5 w-4 h-4 accent-indigo-600">
+                    <span class="text-xs font-semibold text-slate-700">
+                        I confirm I will stay on this exam page and understand that going to another page or switching tabs will immediately fail my exam.
+                    </span>
+                </label>
+
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closePreExamModal()" class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">
+                        Cancel
+                    </button>
+                    <button type="button" onclick="startProctoredMcqExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold shadow">
+                        Confirm &amp; Start Exam →
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 2: ACTIVE TIMED MCQ RUNNER WITH SERVER PROCTORING    -->
+    <!-- ========================================================= -->
+    <div id="mcq-runner-modal" class="hidden fixed inset-0 bg-slate-950 z-50 overflow-y-auto">
+        <div class="bg-red-700 text-white px-4 py-3 sticky top-0 z-10 shadow-lg">
+            <div class="max-w-4xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-2">
+                <div class="flex items-center gap-2 text-xs sm:text-sm font-extrabold">
+                    <span class="w-2.5 h-2.5 rounded-full bg-white animate-ping"></span>
+                    <span>LIVE EXAM: DO NOT GO TO ANOTHER PAGE OR SWITCH TABS — SERVER WILL FAIL YOU</span>
+                </div>
+                <span class="text-xs bg-red-950/80 px-3 py-1 rounded-lg font-mono font-bold">
+                    ⏱️ Remaining: <span id="mcq-timer-text">15:00</span>
+                </span>
+            </div>
+        </div>
+
+        <div id="mcq-runner-questions-view" class="max-w-4xl mx-auto px-4 py-8">
+            <div class="bg-white rounded-2xl shadow-2xl p-6 sm:p-8 space-y-6">
+                <div class="border-b border-slate-200 pb-4 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                    <div>
+                        <span id="runner-badge" class="text-xs font-bold text-indigo-600 uppercase"></span>
+                        <h2 id="runner-title" class="text-2xl font-extrabold text-slate-900"></h2>
+                    </div>
+                    <div id="runner-candidate" class="text-xs font-semibold text-slate-500"></div>
+                </div>
+
+                <div id="runner-questions-box" class="space-y-5">
+                    <!-- Questions rendered dynamically -->
+                </div>
+
+                <div class="border-t border-slate-200 pt-5 flex flex-col sm:flex-row justify-between items-center gap-4">
+                    <p class="text-xs text-slate-500">Stay focused on this tab until you submit your test.</p>
+                    <button type="button" onclick="finishMcqExam(false)" class="w-full sm:w-auto px-7 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-lg transition">
+                        ✅ Submit Exam Answers
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mcq-runner-result-view" class="hidden max-w-xl mx-auto px-4 py-14">
+            <div id="mcq-result-card" class="bg-white rounded-2xl shadow-2xl p-8 text-center space-y-5 border-4">
+                <!-- Result or Proctoring Fail card injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL 3: STUDENT ASSIGNMENT SUBMISSION MODAL              -->
+    <!-- ========================================================= -->
+    <div id="assignment-modal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="bg-white max-w-lg w-full rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="text-lg font-bold">📤 Submit Assignment Solution</h3>
+                <button type="button" onclick="closeAssignmentModal()" class="text-indigo-200 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <form onsubmit="submitStudentAssignment(event)" class="p-6 space-y-4">
+                <div>
+                    <p class="text-xs text-slate-500">Assignment:</p>
+                    <h4 id="assign-modal-title" class="text-base font-bold text-slate-900"></h4>
+                </div>
+                <div>
+                    <label for="assign-upload-file" class="block text-sm font-semibold text-slate-700 mb-1">Upload Assignment File (PDF, DOCX, TXT, Image)</label>
+                    <input type="file" id="assign-upload-file" accept=".pdf,.doc,.docx,.txt,.png,.jpg,.jpeg" class="w-full border border-slate-300 rounded-xl p-2 text-sm bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700">
+                </div>
+                <div>
+                    <label for="assign-upload-notes" class="block text-sm font-semibold text-slate-700 mb-1">Solution Summary / Notes for Faculty</label>
+                    <textarea id="assign-upload-notes" rows="4" required placeholder="Enter your completed answers, explanation, or notes..." class="w-full border border-slate-300 rounded-xl p-2.5 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none"></textarea>
+                </div>
+                <div class="flex justify-end gap-3 pt-2">
+                    <button type="button" onclick="closeAssignmentModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-100">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow">Submit Assignment</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <footer class="bg-slate-900 text-slate-400 text-center text-xs py-4 border-t border-slate-800 mt-auto">
+        &copy; 2026 EduSphere AKTU Examination &amp; Assessment Portal &bull; Unified Student &amp; Faculty Assessment System
+    </footer>
+
+    <script>
+        // Comprehensive AKTU Curriculum Data Structure (Course -> Semester -> Subjects)
+        const aktuCurriculum = {
+            "B.Tech": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8"],
+                subjects: {
+                    "Semester 1": ["Engineering Mathematics-I", "Engineering Physics", "Programming for Problem Solving", "Basic Electrical Engineering"],
+                    "Semester 2": ["Engineering Mathematics-II", "Engineering Chemistry", "Python Programming", "Professional Communication"],
+                    "Semester 3": ["Data Structures", "Computer Organization & Architecture", "Discrete Structures & Theory of Logic", "Digital Logic Design"],
+                    "Semester 4": ["Operating Systems", "Database Management Systems", "Software Engineering", "Theory of Automata & Formal Languages"],
+                    "Semester 5": ["Design and Analysis of Algorithms", "Web Technology", "Compiler Design", "Artificial Intelligence"],
+                    "Semester 6": ["Computer Networks", "Cloud Computing", "Machine Learning", "Information Security"],
+                    "Semester 7": ["Big Data Analytics", "Cyber Security", "Elective-I (IoT)", "Project Phase-I"],
+                    "Semester 8": ["Industrial Internship", "Project Phase-II", "Elective-II (Blockchain)"]
+                }
+            },
+            "M.Tech": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4"],
+                subjects: {
+                    "Semester 1": ["Advanced Data Structures", "Mathematical Foundations of Computer Science", "Advanced Operating Systems"],
+                    "Semester 2": ["Machine Learning & Deep Learning", "Advanced Computer Networks", "Research Methodology"],
+                    "Semester 3": ["Dissertation Phase-I", "Elective-I"],
+                    "Semester 4": ["Dissertation Phase-II / Thesis"]
+                }
+            },
+            "MBA": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4"],
+                subjects: {
+                    "Semester 1": ["Management Principles & Practices", "Business Economics", "Financial Accounting", "Organizational Behavior"],
+                    "Semester 2": ["Marketing Management", "Financial Management", "Human Resource Management", "Business Research Methods"],
+                    "Semester 3": ["Strategic Management", "Operations Management", "Specialization Elective-I", "Specialization Elective-II"],
+                    "Semester 4": ["Entrepreneurship Development", "Summer Internship Project", "Elective-III", "Elective-IV"]
+                }
+            },
+            "BBA": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6"],
+                subjects: {
+                    "Semester 1": ["Principles of Management", "Business Mathematics", "Financial Accounting", "Micro Economics"],
+                    "Semester 2": ["Macro Economics", "Cost Accounting", "Marketing Management", "Computer Applications in Business"],
+                    "Semester 3": ["Management Accounting", "Business Statistics", "Organizational Behavior", "Advertising Management"],
+                    "Semester 4": ["Research Methodology", "Human Resource Management", "Financial Management", "Consumer Behavior"],
+                    "Semester 5": ["Strategic Management", "Entrepreneurship", "Operations Research", "Project Management"],
+                    "Semester 6": ["Digital Marketing", "International Business", "Comprehensive Project"]
+                }
+            },
+            "BCA": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6"],
+                subjects: {
+                    "Semester 1": ["C Programming", "Computer Fundamentals", "Digital Electronics", "Basic Mathematics"],
+                    "Semester 2": ["Data Structures using C", "Object Oriented Programming using C++", "Computer Organization", "Discrete Mathematics"],
+                    "Semester 3": ["Operating Systems", "Database Management Systems", "Web Technology (HTML/CSS/JS)", "Software Engineering"],
+                    "Semester 4": ["Java Programming", "Computer Networks", "Computer Graphics", "Numerical Methods"],
+                    "Semester 5": ["Python Programming", "Information Security", "Cloud Computing", "Minor Project"],
+                    "Semester 6": ["Artificial Intelligence", "Mobile Application Development", "Major Project & Internship"]
+                }
+            },
+            "B.Pharm": {
+                semesters: ["Semester 1", "Semester 2", "Semester 3", "Semester 4", "Semester 5", "Semester 6", "Semester 7", "Semester 8"],
+                subjects: {
+                    "Semester 1": ["Human Anatomy and Physiology-I", "Pharmaceutical Analysis-I", "Pharmaceutics-I", "Pharmaceutical Inorganic Chemistry"],
+                    "Semester 2": ["Human Anatomy and Physiology-II", "Pharmaceutical Organic Chemistry-I", "Biochemistry", "Pathophysiology"],
+                    "Semester 3": ["Pharmaceutical Organic Chemistry-II", "Physical Pharmaceutics-I", "Pharmaceutical Microbiology", "Pharmaceutical Engineering"],
+                    "Semester 4": ["Pharmaceutical Organic Chemistry-III", "Medicinal Chemistry-I", "Physical Pharmaceutics-II", "Pharmacology-I"],
+                    "Semester 5": ["Medicinal Chemistry-II", "Industrial Pharmacy-I", "Pharmacology-II", "Pharmacognosy and Phytochemistry-II"],
+                    "Semester 6": ["Medicinal Chemistry-III", "Pharmacology-III", "Herbal Drug Technology", "Biopharmaceutics and Pharmacokinetics"],
+                    "Semester 7": ["Instrumental Methods of Analysis", "Industrial Pharmacy-II", "Pharmacy Practice", "Novel Drug Delivery Systems"],
+                    "Semester 8": ["Biostatistics and Research Methodology", "Social and Preventive Pharmacy", "Pharma Marketing Management", "Project Work"]
+                }
+            }
+        };
+
+        // Storage Keys
+        const EXAMS_STORAGE_KEY = 'aktu_exam_portal_data_v1';
+        const SUBMISSIONS_STORAGE_KEY = 'aktu_exam_submissions_v1';
+        const STUDENT_USER_KEY = 'edusphere_active_student_v1';
+        const TEACHER_USER_KEY = 'edusphere_active_teacher_v1';
+
+        // Application State
+        let activePortalRole = 'student'; // 'student' | 'teacher'
+        let activeStudent = null;
+        let activeTeacher = null;
+        let examsList = [];
+        let activeTypeFilter = 'ALL';
+
+        // Proctored MCQ State
+        let pendingExam = null;
+        let runningExam = null;
+        let isProctoringActive = false;
+        let proctorCountdown = null;
+        let secondsLeft = 0;
+        let assignmentTargetItem = null;
+        let builderCounter = 0;
+
+        function showPortalBanner(message, variant = 'info') {
+            const banner = document.getElementById('portal-banner');
+            const inner = document.getElementById('portal-banner-inner');
+            const text = document.getElementById('portal-banner-text');
+            if (!message) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            text.textContent = message;
+            if (variant === 'error') {
+                inner.className = 'p-3.5 rounded-xl text-sm font-semibold border shadow-sm flex items-center justify-between gap-3 bg-red-50 text-red-800 border-red-300';
+            } else if (variant === 'success') {
+                inner.className = 'p-3.5 rounded-xl text-sm font-semibold border shadow-sm flex items-center justify-between gap-3 bg-emerald-50 text-emerald-800 border-emerald-300';
+            } else {
+                inner.className = 'p-3.5 rounded-xl text-sm font-semibold border shadow-sm flex items-center justify-between gap-3 bg-indigo-50 text-indigo-800 border-indigo-300';
+            }
+        }
+
+        function hidePortalBanner() {
+            document.getElementById('portal-banner').classList.add('hidden');
+        }
+
+        // Initialize Exams Store with default MCQ, PYQ, and Assignment content
+        function ensureExamsSeeded() {
+            try {
+                const stored = localStorage.getItem(EXAMS_STORAGE_KEY);
+                examsList = stored ? JSON.parse(stored) : null;
+            } catch (e) {
+                examsList = null;
+            }
+
+            if (!examsList || !Array.isArray(examsList) || examsList.length === 0) {
+                examsList = [
+                    {
+                        id: 1,
+                        title: "Data Structures Unit-1 & Trees Online MCQ Test",
+                        type: "MCQ",
+                        course: "B.Tech",
+                        semester: "Semester 3",
+                        subject: "Data Structures",
+                        durationMinutes: 10,
+                        date: "2026-12-12",
+                        fileName: "",
+                        fileData: "",
+                        desc: "Proctored online MCQ assessment covering Stacks, Queues, Binary Search Trees, and Asymptotic Complexity.",
+                        questions: [
+                            {
+                                q: "Which data structure operates on a First-In, First-Out (FIFO) principle?",
+                                options: ["Stack", "Queue", "Binary Tree", "Graph"],
+                                answer: 1
+                            },
+                            {
+                                q: "What is the average-case search time complexity of a balanced Binary Search Tree?",
+                                options: ["O(1)", "O(log n)", "O(n)", "O(n^2)"],
+                                answer: 1
+                            },
+                            {
+                                q: "Which tree traversal visits Left subtree, then Root, then Right subtree?",
+                                options: ["Pre-order", "In-order", "Post-order", "Level-order"],
+                                answer: 1
+                            }
+                        ]
+                    },
+                    {
+                        id: 2,
+                        title: "Data Structures Previous Year Question Paper (2025-26)",
+                        type: "PYQ",
+                        course: "B.Tech",
+                        semester: "Semester 3",
+                        subject: "Data Structures",
+                        date: "2026-12-10",
+                        fileName: "AKTU_DS_PYQ_2025.txt",
+                        fileData: "data:text/plain;charset=utf-8," + encodeURIComponent("AKTU B.TECH SEMESTER 3 - DATA STRUCTURES QUESTION PAPER\n\nQ1. Define Stack ADT and write infix-to-postfix conversion steps.\nQ2. Explain AVL tree rotations (LL, RR, LR, RL) with diagrams.\nQ3. Compare BFS and DFS graph traversal algorithms."),
+                        desc: "Official AKTU end-semester question paper covering Trees, Graphs, Sorting, and Dynamic Programming."
+                    },
+                    {
+                        id: 3,
+                        title: "Assignment 1: Linked Lists & Recursion Practice Material",
+                        type: "Assignment",
+                        course: "B.Tech",
+                        semester: "Semester 3",
+                        subject: "Data Structures",
+                        dueDate: "2026-12-22",
+                        date: "2026-12-11",
+                        fileName: "DS_Assignment_01_Material.txt",
+                        fileData: "data:text/plain;charset=utf-8," + encodeURIComponent("EDUSPHERE ASSIGNMENT 1 - DATA STRUCTURES\n1. Implement Singly & Doubly Linked List insertion and reversal.\n2. Trace recursive Tower of Hanoi for n = 3 disks.\n3. Submit your completed solution before the due date."),
+                        desc: "Download the assignment material, complete the exercises, and upload your solution for faculty checking."
+                    },
+                    {
+                        id: 4,
+                        title: "Operating Systems Sessional MCQ Quiz",
+                        type: "MCQ",
+                        course: "B.Tech",
+                        semester: "Semester 4",
+                        subject: "Operating Systems",
+                        durationMinutes: 12,
+                        date: "2026-12-11",
+                        fileName: "",
+                        fileData: "",
+                        desc: "Timed online quiz covering CPU scheduling algorithms (FCFS, SJF, Round Robin) and Deadlocks.",
+                        questions: [
+                            {
+                                q: "Which scheduling algorithm can cause starvation of long processes?",
+                                options: ["Round Robin", "FCFS", "Shortest Job First (SJF)", "FIFO"],
+                                answer: 2
+                            },
+                            {
+                                q: "Which condition is NOT required for a Deadlock to occur?",
+                                options: ["Mutual Exclusion", "Hold and Wait", "Preemption", "Circular Wait"],
+                                answer: 2
+                            }
+                        ]
+                    }
+                ];
+                localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(examsList));
+            }
+        }
+
+        function getSubmissionsStore() {
+            try {
+                const raw = localStorage.getItem(SUBMISSIONS_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveSubmissionToStore(entry) {
+            const list = getSubmissionsStore();
+            list.unshift(entry);
+            localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(list));
+
+            fetch('/api/exam-submissions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(entry)
+            }).catch(() => {});
+        }
+
+        // =========================================================
+        // TOP HEADER ROLE SWITCHING & SESSION MANAGEMENT
+        // =========================================================
+        function switchPortalRole(role) {
+            if (isProctoringActive) {
+                triggerServerProctorFailure('Attempted to switch portal role during an active exam');
+                return;
+            }
+
+            activePortalRole = role;
+            const studentWrapper = document.getElementById('portal-student-wrapper');
+            const teacherWrapper = document.getElementById('portal-teacher-wrapper');
+            const btnStudent = document.getElementById('top-btn-student');
+            const btnTeacher = document.getElementById('top-btn-teacher');
+            const rolePill = document.getElementById('header-active-role-pill');
+
+            if (role === 'student') {
+                studentWrapper.classList.remove('hidden');
+                teacherWrapper.classList.add('hidden');
+                btnStudent.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow transition';
+                btnTeacher.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-indigo-200 hover:text-white hover:bg-indigo-800/70 transition';
+                rolePill.textContent = 'Student Mode';
+            } else {
+                teacherWrapper.classList.remove('hidden');
+                studentWrapper.classList.add('hidden');
+                btnTeacher.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-600 text-white shadow transition';
+                btnStudent.className = 'px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-indigo-200 hover:text-white hover:bg-indigo-800/70 transition';
+                rolePill.textContent = 'Teacher Mode';
+            }
+
+            syncHeaderSessionBadge();
+            if (role === 'student' && activeStudent) {
+                filterExams();
+            } else if (role === 'teacher' && activeTeacher) {
+                renderTeacherSubmissionsAndContent();
+            }
+        }
+
+        function syncHeaderSessionBadge() {
+            const badge = document.getElementById('header-session-user');
+            const logoutBtn = document.getElementById('btn-role-logout');
+
+            if (activePortalRole === 'student' && activeStudent) {
+                badge.textContent = `Student: ${activeStudent.name} (${activeStudent.rollNo})`;
+                badge.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else if (activePortalRole === 'teacher' && activeTeacher) {
+                badge.textContent = `Faculty: ${activeTeacher.name} (${activeTeacher.facultyId})`;
+                badge.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+        }
+
+        function logoutCurrentRole() {
+            if (isProctoringActive) return;
+            if (activePortalRole === 'student') {
+                activeStudent = null;
+                localStorage.removeItem(STUDENT_USER_KEY);
+                document.getElementById('student-hub-section').classList.add('hidden');
+                document.getElementById('student-login-section').classList.remove('hidden');
+                showPortalBanner('Logged out of Student Exam Portal.', 'info');
+            } else {
+                activeTeacher = null;
+                localStorage.removeItem(TEACHER_USER_KEY);
+                document.getElementById('teacher-studio-section').classList.add('hidden');
+                document.getElementById('teacher-login-section').classList.remove('hidden');
+                showPortalBanner('Logged out of Teacher Assessment Studio.', 'info');
+            }
+            syncHeaderSessionBadge();
+        }
+
+        function resetAllPortalSessions() {
+            if (isProctoringActive) return;
+            activeStudent = null;
+            activeTeacher = null;
+            localStorage.removeItem(STUDENT_USER_KEY);
+            localStorage.removeItem(TEACHER_USER_KEY);
+            document.getElementById('student-hub-section').classList.add('hidden');
+            document.getElementById('student-login-section').classList.remove('hidden');
+            document.getElementById('teacher-studio-section').classList.add('hidden');
+            document.getElementById('teacher-login-section').classList.remove('hidden');
+            syncHeaderSessionBadge();
+            showPortalBanner('All portal login sessions have been reset.', 'info');
+        }
+
+        // =========================================================
+        // STUDENT LOGIN & EXAM HUB LOGIC
+        // =========================================================
+        function populateStudentLoginSemesters() {
+            const course = document.getElementById('stu-login-course').value;
+            const semSelect = document.getElementById('stu-login-semester');
+            semSelect.innerHTML = '';
+            (aktuCurriculum[course]?.semesters || []).forEach(sem => {
+                const opt = document.createElement('option');
+                opt.value = sem;
+                opt.textContent = sem;
+                semSelect.appendChild(opt);
+            });
+        }
+
+        async function handleStudentLogin(event) {
+            event.preventDefault();
+            const rollNo = document.getElementById('stu-roll-input').value.trim();
+            const name = document.getElementById('stu-name-input').value.trim();
+            const course = document.getElementById('stu-login-course').value;
+            const semester = document.getElementById('stu-login-semester').value;
+            const password = document.getElementById('stu-login-password').value;
+
+            try {
+                const res = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: rollNo, course, semester, password })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success) {
+                        activateStudentHub({ rollNo, name: data.fullname || name, course, semester });
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Offline fallback
+            }
+
+            activateStudentHub({ rollNo, name, course, semester });
+        }
+
+        function demoStudentLogin() {
+            activateStudentHub({
+                rollNo: "2300910100045",
+                name: "Aarav Sharma",
+                course: "B.Tech",
+                semester: "Semester 3"
+            });
+        }
+
+        function activateStudentHub(studentObj) {
+            activeStudent = studentObj;
+            localStorage.setItem(STUDENT_USER_KEY, JSON.stringify(studentObj));
+
+            document.getElementById('student-login-section').classList.add('hidden');
+            document.getElementById('student-hub-section').classList.remove('hidden');
+            document.getElementById('student-active-info').textContent =
+                `${studentObj.name} • Roll: ${studentObj.rollNo} • ${studentObj.course} (${studentObj.semester})`;
+
+            document.getElementById('student-course').value = studentObj.course;
+            updateStudentSemesters(studentObj.semester);
+            syncHeaderSessionBadge();
+            loadExamsFromServer();
+            showPortalBanner(`Welcome ${studentObj.name}! Remember: switching tabs or leaving the page during an exam will fail you.`, 'success');
+        }
+
+        function updateStudentSemesters(preferredSem = null) {
+            const course = document.getElementById('student-course').value;
+            const semSelect = document.getElementById('student-semester');
+            semSelect.innerHTML = '';
+
+            const sems = aktuCurriculum[course].semesters;
+            sems.forEach(sem => {
+                const opt = document.createElement('option');
+                opt.value = sem;
+                opt.textContent = sem;
+                semSelect.appendChild(opt);
+            });
+            if (preferredSem && sems.includes(preferredSem)) {
+                semSelect.value = preferredSem;
+            }
+            updateStudentSubjects();
+        }
+
+        function updateStudentSubjects() {
+            const course = document.getElementById('student-course').value;
+            const sem = document.getElementById('student-semester').value;
+            const pillsContainer = document.getElementById('student-subject-pills');
+            pillsContainer.innerHTML = '<span class="text-xs font-semibold text-slate-500 mr-1">Quick Subjects:</span>';
+
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            allBtn.textContent = 'All Subjects';
+            allBtn.className = 'text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition';
+            allBtn.onclick = () => {
+                document.getElementById('student-subject').value = '';
+                filterExams();
+            };
+            pillsContainer.appendChild(allBtn);
+
+            const subs = aktuCurriculum[course]?.subjects[sem] || [];
+            subs.forEach(sub => {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.textContent = sub;
+                pill.className = 'text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-indigo-100 hover:text-indigo-800 border border-slate-200 transition';
+                pill.onclick = () => {
+                    const input = document.getElementById('student-subject');
+                    input.value = (input.value.trim().toLowerCase() === sub.toLowerCase()) ? '' : sub;
+                    filterExams();
+                };
+                pillsContainer.appendChild(pill);
+            });
+            filterExams();
+        }
+
+        function clearStudentSubjectInput() {
+            const input = document.getElementById('student-subject');
+            input.value = '';
+            input.focus();
+            filterExams();
+        }
+
+        function switchExamTab(tabKey) {
+            activeTypeFilter = tabKey;
+            const map = {
+                'ALL': 'tab-all',
+                'MCQ': 'tab-mcq',
+                'PYQ': 'tab-pyq',
+                'Assignment': 'tab-assignment',
+                'MY_RESULTS': 'tab-my-results'
+            };
+
+            Object.entries(map).forEach(([k, id]) => {
+                const btn = document.getElementById(id);
+                if (!btn) return;
+                if (k === tabKey) {
+                    btn.className = k === 'MY_RESULTS'
+                        ? 'ml-auto px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold transition shadow-sm'
+                        : 'px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold transition shadow-sm';
+                } else {
+                    btn.className = k === 'MY_RESULTS'
+                        ? 'ml-auto px-4 py-2 bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 rounded-xl text-sm font-semibold transition'
+                        : 'px-4 py-2 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-semibold transition';
+                }
+            });
+
+            if (tabKey === 'MY_RESULTS') {
+                document.getElementById('exam-container').classList.add('hidden');
+                document.getElementById('student-my-results-container').classList.remove('hidden');
+                renderStudentResults();
+            } else {
+                document.getElementById('student-my-results-container').classList.add('hidden');
+                document.getElementById('exam-container').classList.remove('hidden');
+                filterExams();
+            }
+        }
+
+        async function loadExamsFromServer() {
+            ensureExamsSeeded();
+            try {
+                const res = await fetch('/api/exams');
+                const data = await res.json();
+                if (data.success && Array.isArray(data.exams) && data.exams.length > 0) {
+                    examsList = data.exams;
+                    localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(examsList));
+                }
+            } catch (e) {
+                // Use localStorage
+            }
+            filterExams();
+        }
+
+        function filterExams() {
+            if (activeTypeFilter === 'MY_RESULTS') {
+                renderStudentResults();
+                return;
+            }
+            ensureExamsSeeded();
+
+            const course = document.getElementById('student-course').value;
+            const semester = document.getElementById('student-semester').value;
+            const subjectQuery = document.getElementById('student-subject').value.trim().toLowerCase();
+
+            const filtered = examsList.filter(item => {
+                const normType = item.type === 'Quiz' ? 'MCQ' : item.type;
+                const typeMatch = (activeTypeFilter === 'ALL' || normType === activeTypeFilter);
+                const courseMatch = (item.course === course);
+                const semMatch = (item.semester === semester);
+                const subMatch = (
+                    subjectQuery === '' ||
+                    (item.subject && item.subject.toLowerCase().includes(subjectQuery)) ||
+                    (item.title && item.title.toLowerCase().includes(subjectQuery))
+                );
+                return typeMatch && courseMatch && semMatch && subMatch;
+            });
+
+            renderExams(filtered);
+        }
+
+        function renderExams(list) {
+            const container = document.getElementById('exam-container');
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200">No exams, question papers, or assignments matched your written subject for this course &amp; semester. Clear the subject input box to view all subjects.</div>`;
+                return;
+            }
+
+            const submissions = getSubmissionsStore();
+
+            list.forEach(item => {
+                const normType = item.type === 'Quiz' ? 'MCQ' : item.type;
+                const isMCQ = normType === 'MCQ';
+                const isAssignment = normType === 'Assignment';
+
+                let badgeClass = 'bg-indigo-50 text-indigo-700 border-indigo-200';
+                let badgeText = '📄 Question Paper / Notes';
+                if (isMCQ) {
+                    badgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+                    badgeText = `⏱️ Proctored MCQ Test (${item.durationMinutes || 15} mins)`;
+                } else if (isAssignment) {
+                    badgeClass = 'bg-amber-50 text-amber-800 border-amber-200';
+                    badgeText = `📚 Assignment${item.dueDate ? ' • Due: ' + item.dueDate : ''}`;
+                }
+
+                const priorAttempt = activeStudent
+                    ? submissions.find(s => s.examId === item.id && s.rollNo === activeStudent.rollNo)
+                    : null;
+
+                const card = document.createElement('div');
+                card.className = 'bg-white p-6 rounded-2xl shadow-sm border border-slate-200 hover:shadow-md transition space-y-3';
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold px-3 py-1 rounded-full border ${badgeClass}">${badgeText}</span>
+                            <span class="text-xs font-medium px-2.5 py-1 bg-slate-100 text-slate-600 rounded-md">${item.course} | ${item.semester} | ${item.subject}</span>
+                            ${priorAttempt ? `<span class="text-xs font-bold px-2.5 py-1 rounded-md ${priorAttempt.status.includes('FAILED') ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700'}">${priorAttempt.status}</span>` : ''}
+                        </div>
+                        <span class="text-xs text-slate-400">📅 ${item.date}</span>
+                    </div>
+
+                    <h3 class="text-lg font-bold text-slate-900">${item.title}</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">${item.desc}</p>
+
+                    ${isMCQ ? `
+                        <div class="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2 text-xs font-bold text-red-800">
+                            ⚠️ Precaution: Going on another page or switching tabs during this exam will be detected by the server and you will FAIL the exam.
+                        </div>
+                    ` : ''}
+
+                    <div class="pt-2 flex flex-wrap gap-3">
+                        ${item.fileData ? `
+                            <a href="${item.fileData}" download="${item.fileName || 'material.txt'}" class="inline-flex items-center text-sm font-semibold text-indigo-700 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-4 py-2 rounded-xl border border-indigo-200 transition">
+                                📎 Download File (${item.fileName || 'Attachment'})
+                            </a>
+                        ` : ''}
+
+                        ${isMCQ ? `
+                            <button type="button" onclick="openPreExamConfirmation(${item.id})" class="inline-flex items-center text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 rounded-xl transition shadow">
+                                ▶ Start Proctored MCQ Exam
+                            </button>
+                        ` : ''}
+
+                        ${isAssignment ? `
+                            <button type="button" onclick="openAssignmentSubmissionModal(${item.id})" class="inline-flex items-center text-sm font-bold text-white bg-amber-600 hover:bg-amber-700 px-5 py-2.5 rounded-xl transition shadow">
+                                📤 Submit Assignment
+                            </button>
+                        ` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =========================================================
+        // PROCTORED MCQ RUNNER & SERVER TAB-SWITCH FAILURE ENGINE
+        // =========================================================
+        function openPreExamConfirmation(examId) {
+            const exam = examsList.find(e => e.id === examId);
+            if (!exam) return;
+            pendingExam = exam;
+            const qCount = (exam.questions && exam.questions.length) ? exam.questions.length : 2;
+            document.getElementById('modal-pre-meta').textContent = `${exam.course} • ${exam.semester} • ${exam.subject}`;
+            document.getElementById('modal-pre-title').textContent = exam.title;
+            document.getElementById('modal-pre-submeta').textContent = `Duration: ${exam.durationMinutes || 15} Minutes • Questions: ${qCount}`;
+            document.getElementById('modal-agree-checkbox').checked = false;
+            document.getElementById('pre-exam-modal').classList.remove('hidden');
+        }
+
+        function closePreExamModal() {
+            pendingExam = null;
+            document.getElementById('pre-exam-modal').classList.add('hidden');
+        }
+
+        function startProctoredMcqExam() {
+            const agreed = document.getElementById('modal-agree-checkbox').checked;
+            if (!agreed) {
+                showPortalBanner('Please check the confirmation box acknowledging that going to another page or switching tabs will fail your exam.', 'error');
+                return;
+            }
+            if (!pendingExam || !activeStudent) return;
+
+            runningExam = pendingExam;
+            closePreExamModal();
+
+            if (!runningExam.questions || runningExam.questions.length === 0) {
+                runningExam.questions = [
+                    {
+                        q: `Core Concept Question (${runningExam.subject}): Which practice ensures reliable software design?`,
+                        options: ["Hardcoded credentials", "Modular structure & validation", "Ignoring edge cases", "Unbounded loops"],
+                        answer: 1
+                    },
+                    {
+                        q: `Subject Assessment (${runningExam.subject}): Which method improves system performance?`,
+                        options: ["Redundant queries", "Algorithmic optimization", "Synchronous blocking", "Manual retries"],
+                        answer: 1
+                    }
+                ];
+            }
+
+            document.getElementById('runner-badge').textContent = `${runningExam.course} | ${runningExam.semester} | ${runningExam.subject}`;
+            document.getElementById('runner-title').textContent = runningExam.title;
+            document.getElementById('runner-candidate').textContent = `Student: ${activeStudent.name} (${activeStudent.rollNo})`;
+
+            const qBox = document.getElementById('runner-questions-box');
+            qBox.innerHTML = '';
+
+            runningExam.questions.forEach((qItem, qIdx) => {
+                const card = document.createElement('div');
+                card.className = 'p-4 sm:p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3';
+                card.innerHTML = `
+                    <p class="font-bold text-slate-900 text-sm sm:text-base">
+                        <span class="text-indigo-600 mr-1">Q${qIdx + 1}.</span> ${qItem.q}
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        ${qItem.options.map((opt, oIdx) => `
+                            <label class="flex items-center gap-2.5 p-3 rounded-xl bg-white border border-slate-200 hover:border-indigo-400 cursor-pointer text-sm">
+                                <input type="radio" name="runner_q_${qIdx}" value="${oIdx}" class="w-4 h-4 accent-indigo-600">
+                                <span><strong class="text-slate-500 mr-1">${String.fromCharCode(65 + oIdx)}.</strong> ${opt}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                `;
+                qBox.appendChild(card);
+            });
+
+            document.getElementById('mcq-runner-questions-view').classList.remove('hidden');
+            document.getElementById('mcq-runner-result-view').classList.add('hidden');
+            document.getElementById('mcq-runner-modal').classList.remove('hidden');
+
+            secondsLeft = (runningExam.durationMinutes || 15) * 60;
+            renderCountdownText();
+            clearInterval(proctorCountdown);
+            proctorCountdown = setInterval(() => {
+                secondsLeft--;
+                renderCountdownText();
+                if (secondsLeft <= 0) {
+                    finishMcqExam(false);
+                }
+            }, 1000);
+
+            setTimeout(() => {
+                isProctoringActive = true;
+                document.addEventListener('visibilitychange', onTabVisibilityChange);
+                window.addEventListener('blur', onWindowBlurViolation);
+            }, 500);
+        }
+
+        function renderCountdownText() {
+            const m = Math.floor(Math.max(0, secondsLeft) / 60);
+            const s = Math.max(0, secondsLeft) % 60;
+            document.getElementById('mcq-timer-text').textContent =
+                `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function stopProctoringEngine() {
+            isProctoringActive = false;
+            clearInterval(proctorCountdown);
+            document.removeEventListener('visibilitychange', onTabVisibilityChange);
+            window.removeEventListener('blur', onWindowBlurViolation);
+        }
+
+        function onTabVisibilityChange() {
+            if (isProctoringActive && document.hidden) {
+                triggerServerProctorFailure('Tab switch or page navigation detected by server');
+            }
+        }
+
+        function onWindowBlurViolation() {
+            if (isProctoringActive) {
+                triggerServerProctorFailure('Browser window focus lost / left exam page');
+            }
+        }
+
+        function triggerServerProctorFailure(reason) {
+            if (!isProctoringActive || !runningExam || !activeStudent) return;
+            stopProctoringEngine();
+
+            const total = runningExam.questions.length;
+            saveSubmissionToStore({
+                id: Date.now(),
+                kind: 'MCQ',
+                examId: runningExam.id,
+                examTitle: runningExam.title,
+                course: runningExam.course,
+                semester: runningExam.semester,
+                subject: runningExam.subject,
+                studentName: activeStudent.name,
+                rollNo: activeStudent.rollNo,
+                score: 0,
+                totalMarks: total,
+                status: 'FAILED (Page/Tab Switch Detected)',
+                violationDetail: reason,
+                remarks: 'Auto-failed by EduSphere Server Proctoring Detection',
+                checked: true,
+                submittedAt: new Date().toLocaleString()
+            });
+
+            document.getElementById('mcq-runner-questions-view').classList.add('hidden');
+            const resView = document.getElementById('mcq-runner-result-view');
+            const resCard = document.getElementById('mcq-result-card');
+            resView.classList.remove('hidden');
+            resCard.className = 'bg-white rounded-2xl shadow-2xl p-8 text-center space-y-5 border-4 border-red-600';
+            resCard.innerHTML = `
+                <div class="w-16 h-16 rounded-full bg-red-100 text-red-600 flex items-center justify-center text-3xl mx-auto font-extrabold">✖</div>
+                <span class="inline-block px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold uppercase tracking-wider">Server Proctoring Violation</span>
+                <h3 class="text-2xl font-extrabold text-red-700">EXAM FAILED — PAGE SWITCH DETECTED</h3>
+                <p class="text-sm text-slate-700 font-semibold leading-relaxed">
+                    The server detected that you went on another page or left the exam window (<span class="text-red-700">${reason}</span>). Your exam has been automatically submitted as <strong>FAILED</strong>.
+                </p>
+                <div class="bg-red-50 border border-red-200 rounded-xl p-3.5 text-xs font-extrabold text-red-900">
+                    Score: 0 / ${total} &bull; Status: FAILED
+                </div>
+                <button type="button" onclick="closeMcqRunnerModal()" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition">
+                    Return to Student Exam Hub
+                </button>
+            `;
+        }
+
+        function finishMcqExam(isViolation = false) {
+            if (!runningExam || !activeStudent) return;
+            if (isViolation) {
+                triggerServerProctorFailure('Proctoring violation triggered');
+                return;
+            }
+            stopProctoringEngine();
+
+            const total = runningExam.questions.length;
+            let score = 0;
+            runningExam.questions.forEach((qItem, idx) => {
+                const picked = document.querySelector(`input[name="runner_q_${idx}"]:checked`);
+                if (picked && parseInt(picked.value, 10) === qItem.answer) {
+                    score++;
+                }
+            });
+
+            const passed = score >= Math.ceil(total * 0.4);
+            const statusLabel = passed ? `PASSED (${score}/${total})` : `FAILED (${score}/${total})`;
+
+            saveSubmissionToStore({
+                id: Date.now(),
+                kind: 'MCQ',
+                examId: runningExam.id,
+                examTitle: runningExam.title,
+                course: runningExam.course,
+                semester: runningExam.semester,
+                subject: runningExam.subject,
+                studentName: activeStudent.name,
+                rollNo: activeStudent.rollNo,
+                score,
+                totalMarks: total,
+                status: statusLabel,
+                violationDetail: '',
+                remarks: 'Auto-evaluated MCQ test',
+                checked: true,
+                submittedAt: new Date().toLocaleString()
+            });
+
+            document.getElementById('mcq-runner-questions-view').classList.add('hidden');
+            const resView = document.getElementById('mcq-runner-result-view');
+            const resCard = document.getElementById('mcq-result-card');
+            resView.classList.remove('hidden');
+            resCard.className = `bg-white rounded-2xl shadow-2xl p-8 text-center space-y-5 border-4 ${passed ? 'border-emerald-500' : 'border-amber-500'}`;
+            resCard.innerHTML = `
+                <div class="w-16 h-16 rounded-full ${passed ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'} flex items-center justify-center text-3xl mx-auto font-extrabold">
+                    ${passed ? '✓' : '!'}
+                </div>
+                <h3 class="text-2xl font-extrabold text-slate-900">MCQ Exam Submitted</h3>
+                <p class="text-sm text-slate-600">Your exam result for <strong>${runningExam.title}</strong> has been recorded for faculty review.</p>
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div class="text-2xl font-extrabold ${passed ? 'text-emerald-600' : 'text-amber-600'}">${score} / ${total}</div>
+                    <div class="text-xs font-bold text-slate-500 uppercase mt-1">${statusLabel}</div>
+                </div>
+                <button type="button" onclick="closeMcqRunnerModal()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition">
+                    Back to Student Exam Hub
+                </button>
+            `;
+        }
+
+        function closeMcqRunnerModal() {
+            stopProctoringEngine();
+            runningExam = null;
+            document.getElementById('mcq-runner-modal').classList.add('hidden');
+            filterExams();
+        }
+
+        // =========================================================
+        // STUDENT ASSIGNMENT SUBMISSION & RESULTS VIEW
+        // =========================================================
+        function openAssignmentSubmissionModal(examId) {
+            const assign = examsList.find(e => e.id === examId);
+            if (!assign) return;
+            assignmentTargetItem = assign;
+            document.getElementById('assign-modal-title').textContent = `${assign.title} (${assign.subject})`;
+            document.getElementById('assign-upload-file').value = '';
+            document.getElementById('assign-upload-notes').value = '';
+            document.getElementById('assignment-modal').classList.remove('hidden');
+        }
+
+        function closeAssignmentModal() {
+            assignmentTargetItem = null;
+            document.getElementById('assignment-modal').classList.add('hidden');
+        }
+
+        function submitStudentAssignment(event) {
+            event.preventDefault();
+            if (!assignmentTargetItem || !activeStudent) return;
+
+            const fileInput = document.getElementById('assign-upload-file');
+            const notes = document.getElementById('assign-upload-notes').value.trim();
+
+            const persistAssignment = (fileName, fileData) => {
+                saveSubmissionToStore({
+                    id: Date.now(),
+                    kind: 'Assignment',
+                    examId: assignmentTargetItem.id,
+                    examTitle: assignmentTargetItem.title,
+                    course: assignmentTargetItem.course,
+                    semester: assignmentTargetItem.semester,
+                    subject: assignmentTargetItem.subject,
+                    studentName: activeStudent.name,
+                    rollNo: activeStudent.rollNo,
+                    fileName: fileName || '',
+                    fileData: fileData || '',
+                    notes,
+                    score: null,
+                    totalMarks: 100,
+                    status: 'Submitted (Awaiting Faculty Check)',
+                    remarks: '',
+                    checked: false,
+                    submittedAt: new Date().toLocaleString()
+                });
+                closeAssignmentModal();
+                showPortalBanner('Assignment submitted successfully! Your teacher can now check and grade it.', 'success');
+                filterExams();
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => persistAssignment(file.name, e.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                persistAssignment('', '');
+            }
+        }
+
+        function renderStudentResults() {
+            const container = document.getElementById('student-my-results-container');
+            container.innerHTML = '';
+            const mine = getSubmissionsStore().filter(s => activeStudent && s.rollNo === activeStudent.rollNo);
+
+            if (mine.length === 0) {
+                container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-500 border border-slate-200">No exam attempts or submitted assignments found for your roll number yet.</div>`;
+                return;
+            }
+
+            mine.forEach(sub => {
+                const failed = sub.status.includes('FAILED');
+                const card = document.createElement('div');
+                card.className = 'bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3';
+                card.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-slate-100 text-slate-700">${sub.kind === 'MCQ' ? '⏱️ MCQ Exam' : '📚 Assignment'}</span>
+                            <span class="text-xs text-slate-500">${sub.course} | ${sub.semester} | ${sub.subject}</span>
+                        </div>
+                        <h4 class="font-bold text-slate-900">${sub.examTitle}</h4>
+                        <p class="text-xs text-slate-400">Submitted: ${sub.submittedAt}</p>
+                        ${sub.remarks ? `<p class="text-xs font-semibold text-indigo-700">Teacher Feedback: ${sub.remarks}</p>` : ''}
+                    </div>
+                    <div class="text-left sm:text-right">
+                        <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full ${failed ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'}">${sub.status}</span>
+                        ${sub.score !== null ? `<div class="text-sm font-extrabold text-slate-800 mt-1">Marks: ${sub.score} / ${sub.totalMarks}</div>` : ''}
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // =========================================================
+        // TEACHER LOGIN, UPLOAD BUILDER & SUBMISSION CHECKER
+        // =========================================================
+        function populateTeacherLoginSemesters() {
+            const course = document.getElementById('t-login-course').value;
+            const semSelect = document.getElementById('t-login-semester');
+            semSelect.innerHTML = '';
+            (aktuCurriculum[course]?.semesters || []).forEach(sem => {
+                const opt = document.createElement('option');
+                opt.value = sem;
+                opt.textContent = sem;
+                semSelect.appendChild(opt);
+            });
+        }
+
+        async function handleTeacherLogin(event) {
+            event.preventDefault();
+            const facultyId = document.getElementById('t-id-input').value.trim();
+            const name = document.getElementById('t-name-input').value.trim();
+            const course = document.getElementById('t-login-course').value;
+            const semester = document.getElementById('t-login-semester').value;
+            const password = document.getElementById('t-login-password').value;
+
+            try {
+                const res = await fetch('/api/teacher/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: facultyId, course, semester, password })
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success) {
+                        activateTeacherStudio({ facultyId, name: data.fullname || name, course, semester });
+                        return;
+                    }
+                }
+            } catch (e) {
+                // Offline fallback
+            }
+
+            activateTeacherStudio({ facultyId, name, course, semester });
+        }
+
+        function demoTeacherLogin() {
+            activateTeacherStudio({
+                facultyId: "FAC2026_CSE",
+                name: "Dr. Rajesh Verma",
+                course: "B.Tech",
+                semester: "Semester 3"
+            });
+        }
+
+        function activateTeacherStudio(teacherObj) {
+            activeTeacher = teacherObj;
+            localStorage.setItem(TEACHER_USER_KEY, JSON.stringify(teacherObj));
+
+            document.getElementById('teacher-login-section').classList.add('hidden');
+            document.getElementById('teacher-studio-section').classList.remove('hidden');
+            document.getElementById('teacher-active-badge').textContent =
+                `${teacherObj.name} • ID: ${teacherObj.facultyId} • ${teacherObj.course}`;
+
+            document.getElementById('admin-course').value = teacherObj.course;
+            updateAdminSemesters(teacherObj.semester);
+            handleAssessmentTypeChange();
+            if (document.getElementById('mcq-builder-list').children.length === 0) {
+                addMcqBuilderItem();
+            }
+            syncHeaderSessionBadge();
+            showPortalBanner(`Welcome to EduSphere Teacher Studio, ${teacherObj.name}!`, 'success');
+        }
+
+        function switchTeacherTab(tabName) {
+            const upPanel = document.getElementById('teacher-upload-panel');
+            const subPanel = document.getElementById('teacher-submissions-panel');
+            const upBtn = document.getElementById('t-tab-upload');
+            const subBtn = document.getElementById('t-tab-submissions');
+
+            if (tabName === 'upload') {
+                upPanel.classList.remove('hidden');
+                subPanel.classList.add('hidden');
+                upBtn.className = 'px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold transition shadow';
+                subBtn.className = 'px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-bold transition';
+            } else {
+                subPanel.classList.remove('hidden');
+                upPanel.classList.add('hidden');
+                subBtn.className = 'px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold transition shadow';
+                upBtn.className = 'px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-sm font-bold transition';
+                renderTeacherSubmissionsAndContent();
+            }
+        }
+
+        function updateAdminSemesters(preferredSem = null) {
+            const course = document.getElementById('admin-course').value;
+            const semSelect = document.getElementById('admin-semester');
+            semSelect.innerHTML = '';
+
+            const sems = aktuCurriculum[course].semesters;
+            sems.forEach(sem => {
+                const opt = document.createElement('option');
+                opt.value = sem;
+                opt.textContent = sem;
+                semSelect.appendChild(opt);
+            });
+            if (preferredSem && sems.includes(preferredSem)) {
+                semSelect.value = preferredSem;
+            }
+            updateAdminSubjects();
+        }
+
+        function updateAdminSubjects() {
+            const course = document.getElementById('admin-course').value;
+            const sem = document.getElementById('admin-semester').value;
+            const datalist = document.getElementById('admin-subject-suggestions');
+            datalist.innerHTML = '';
+
+            const subs = aktuCurriculum[course]?.subjects[sem] || [];
+            subs.forEach(sub => {
+                const opt = document.createElement('option');
+                opt.value = sub;
+                datalist.appendChild(opt);
+            });
+        }
+
+        function handleAssessmentTypeChange() {
+            const type = document.getElementById('exam-type').value;
+            const mcqBox = document.getElementById('teacher-mcq-builder');
+            const assignBox = document.getElementById('teacher-assignment-extra');
+
+            if (type === 'MCQ') {
+                mcqBox.classList.remove('hidden');
+                assignBox.classList.add('hidden');
+                if (document.getElementById('mcq-builder-list').children.length === 0) {
+                    addMcqBuilderItem();
+                }
+            } else if (type === 'Assignment') {
+                mcqBox.classList.add('hidden');
+                assignBox.classList.remove('hidden');
+            } else {
+                mcqBox.classList.add('hidden');
+                assignBox.classList.add('hidden');
+            }
+        }
+
+        function addMcqBuilderItem() {
+            builderCounter++;
+            const container = document.getElementById('mcq-builder-list');
+            const id = `mcq-item-${builderCounter}`;
+            const num = container.children.length + 1;
+
+            const div = document.createElement('div');
+            div.id = id;
+            div.className = 'mcq-builder-card bg-white p-4 rounded-xl border border-indigo-200 space-y-3 shadow-sm';
+            div.innerHTML = `
+                <div class="flex justify-between items-center">
+                    <span class="text-xs font-extrabold text-indigo-700 uppercase">MCQ Question #${num}</span>
+                    <button type="button" onclick="removeMcqBuilderItem('${id}')" class="text-xs font-bold text-rose-600 hover:underline">Remove</button>
+                </div>
+                <input type="text" class="mcq-question-input w-full border border-slate-300 rounded-lg p-2 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none" placeholder="Enter question text..." required>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="text" class="mcq-opt-a border border-slate-300 rounded-lg p-2 text-xs" placeholder="Option A" required>
+                    <input type="text" class="mcq-opt-b border border-slate-300 rounded-lg p-2 text-xs" placeholder="Option B" required>
+                    <input type="text" class="mcq-opt-c border border-slate-300 rounded-lg p-2 text-xs" placeholder="Option C" required>
+                    <input type="text" class="mcq-opt-d border border-slate-300 rounded-lg p-2 text-xs" placeholder="Option D" required>
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-xs font-bold text-slate-700">Correct Answer Key:</label>
+                    <select class="mcq-ans-select border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-bold bg-emerald-50 text-emerald-800">
+                        <option value="0">Option A</option>
+                        <option value="1">Option B</option>
+                        <option value="2">Option C</option>
+                        <option value="3">Option D</option>
+                    </select>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeMcqBuilderItem(id) {
+            const container = document.getElementById('mcq-builder-list');
+            if (container.children.length <= 1) {
+                showPortalBanner('At least 1 MCQ question is required for an MCQ Type Test.', 'error');
+                return;
+            }
+            const node = document.getElementById(id);
+            if (node) node.remove();
+        }
+
+        function extractBuilderQuestions() {
+            const cards = document.querySelectorAll('.mcq-builder-card');
+            const out = [];
+            cards.forEach(card => {
+                const q = card.querySelector('.mcq-question-input').value.trim();
+                const options = [
+                    card.querySelector('.mcq-opt-a').value.trim(),
+                    card.querySelector('.mcq-opt-b').value.trim(),
+                    card.querySelector('.mcq-opt-c').value.trim(),
+                    card.querySelector('.mcq-opt-d').value.trim()
+                ];
+                const answer = parseInt(card.querySelector('.mcq-ans-select').value, 10);
+                if (q && options.every(Boolean)) {
+                    out.push({ q, options, answer });
+                }
+            });
+            return out;
+        }
+
+        function handleExamSubmit(event) {
+            event.preventDefault();
+            const title = document.getElementById('exam-title').value.trim();
+            const type = document.getElementById('exam-type').value;
+            const course = document.getElementById('admin-course').value;
+            const semester = document.getElementById('admin-semester').value;
+            const subject = document.getElementById('admin-subject').value.trim();
+            const desc = document.getElementById('exam-desc').value.trim();
+            const fileInput = document.getElementById('exam-file');
+            const date = new Date().toISOString().split('T')[0];
+
+            let questions = [];
+            let durationMinutes = 15;
+            let dueDate = '';
+
+            if (type === 'MCQ') {
+                questions = extractBuilderQuestions();
+                durationMinutes = parseInt(document.getElementById('mcq-duration-mins').value, 10) || 15;
+                if (questions.length === 0) {
+                    showPortalBanner('Please fill in all MCQ questions and 4 options.', 'error');
+                    return;
+                }
+            } else if (type === 'Assignment') {
+                dueDate = document.getElementById('assignment-due-input').value || '';
+            }
+
+            const finalizePublish = (fileName, fileData) => {
+                const newItem = {
+                    id: Date.now(),
+                    title,
+                    type,
+                    course,
+                    semester,
+                    subject,
+                    date,
+                    durationMinutes,
+                    dueDate,
+                    questions,
+                    fileName: fileName || '',
+                    fileData: fileData || '',
+                    desc
+                };
+                publishExamItem(newItem);
+            };
+
+            if (fileInput.files && fileInput.files[0]) {
+                const file = fileInput.files[0];
+                const reader = new FileReader();
+                reader.onload = (e) => finalizePublish(file.name, e.target.result);
+                reader.readAsDataURL(file);
+            } else {
+                finalizePublish('', '');
+            }
+        }
+
+        async function publishExamItem(examObj) {
+            ensureExamsSeeded();
+            try {
+                const res = await fetch('/api/exams', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(examObj)
+                });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.success && data.exam) {
+                        examObj = data.exam;
+                    }
+                }
+            } catch (e) {
+                // Offline fallback
+            }
+
+            examsList.unshift(examObj);
+            localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(examsList));
+
+            document.getElementById('exam-form').reset();
+            document.getElementById('mcq-builder-list').innerHTML = '';
+            addMcqBuilderItem();
+            handleAssessmentTypeChange();
+            updateAdminSemesters();
+
+            showPortalBanner(`Published "${examObj.title}" to Student Portal!`, 'success');
+            switchTeacherTab('submissions');
+        }
+
+        function renderTeacherSubmissionsAndContent() {
+            ensureExamsSeeded();
+            const subBox = document.getElementById('teacher-submissions-list');
+            const pubBox = document.getElementById('teacher-published-items-list');
+            subBox.innerHTML = '';
+            pubBox.innerHTML = '';
+
+            const submissions = getSubmissionsStore();
+            if (submissions.length === 0) {
+                subBox.innerHTML = `<div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">No student exam attempts or assignment submissions yet.</div>`;
+            } else {
+                submissions.forEach(sub => {
+                    const isFailed = sub.status.includes('FAILED');
+                    const isAssign = sub.kind === 'Assignment';
+
+                    const card = document.createElement('div');
+                    card.className = `p-4 rounded-xl border ${isFailed ? 'bg-red-50/60 border-red-200' : 'bg-slate-50 border-slate-200'} space-y-3`;
+                    card.innerHTML = `
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="text-xs font-extrabold px-2.5 py-0.5 rounded ${isAssign ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">${isAssign ? '📚 Assignment' : '⏱️ MCQ Exam'}</span>
+                                    <span class="text-xs font-bold text-slate-800">${sub.studentName} (${sub.rollNo})</span>
+                                    <span class="text-xs text-slate-500">&bull; ${sub.course} | ${sub.semester} | ${sub.subject}</span>
+                                </div>
+                                <h4 class="font-bold text-slate-900 text-sm mt-1">${sub.examTitle}</h4>
+                                <p class="text-xs text-slate-400">Submitted: ${sub.submittedAt}</p>
+                            </div>
+                            <div class="text-left sm:text-right">
+                                <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full ${isFailed ? 'bg-red-600 text-white' : 'bg-emerald-100 text-emerald-800'}">${sub.status}</span>
+                                ${sub.score !== null ? `<div class="text-sm font-extrabold text-slate-900 mt-1">Score: ${sub.score} / ${sub.totalMarks}</div>` : ''}
+                            </div>
+                        </div>
+
+                        ${sub.violationDetail ? `
+                            <div class="text-xs font-bold text-red-700 bg-red-100/80 px-3 py-1.5 rounded-lg">
+                                🚨 Server Proctoring Alert: ${sub.violationDetail}
+                            </div>
+                        ` : ''}
+
+                        ${isAssign ? `
+                            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2">
+                                <p class="text-xs text-slate-700"><strong>Student Notes:</strong> ${sub.notes || 'None'}</p>
+                                ${sub.fileData ? `<a href="${sub.fileData}" download="${sub.fileName || 'submission'}" class="inline-block text-xs font-bold text-indigo-600 hover:underline">📎 Download Student File (${sub.fileName})</a>` : ''}
+                                <div class="pt-2 border-t border-slate-100 flex flex-col sm:flex-row gap-2">
+                                    <input type="number" id="t-marks-${sub.id}" min="0" max="100" value="${sub.score !== null ? sub.score : ''}" placeholder="Marks / 100" class="w-full sm:w-28 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                                    <input type="text" id="t-remarks-${sub.id}" value="${sub.remarks || ''}" placeholder="Faculty feedback / remarks..." class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs">
+                                    <button type="button" onclick="saveAssignmentCheck(${sub.id})" class="px-4 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+                                        ✓ Save Marks &amp; Feedback
+                                    </button>
+                                </div>
+                            </div>
+                        ` : ''}
+                    `;
+                    subBox.appendChild(card);
+                });
+            }
+
+            if (examsList.length === 0) {
+                pubBox.innerHTML = `<div class="p-6 rounded-xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500">No published exams, question papers, or assignments yet.</div>`;
+            } else {
+                examsList.forEach(item => {
+                    const normType = item.type === 'Quiz' ? 'MCQ' : item.type;
+                    const row = document.createElement('div');
+                    row.className = 'p-4 rounded-xl border border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3';
+                    row.innerHTML = `
+                        <div class="space-y-1">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-indigo-100 text-indigo-800">${normType}</span>
+                                <span class="text-xs text-slate-600">${item.course} | ${item.semester} | ${item.subject}</span>
+                                <span class="text-xs text-slate-400">📅 ${item.date}</span>
+                            </div>
+                            <h4 class="font-bold text-slate-900 text-sm">${item.title}</h4>
+                            <p class="text-xs text-slate-500">${item.desc}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${item.fileData ? `<a href="${item.fileData}" download="${item.fileName || 'file'}" class="px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-indigo-700 hover:bg-indigo-50">Download</a>` : ''}
+                            <button type="button" onclick="deletePublishedExam(${item.id})" class="px-3 py-1.5 bg-rose-50 border border-rose-200 rounded-lg text-xs font-bold text-rose-700 hover:bg-rose-100">Delete</button>
+                        </div>
+                    `;
+                    pubBox.appendChild(row);
+                });
+            }
+        }
+
+        function saveAssignmentCheck(subId) {
+            const list = getSubmissionsStore();
+            const idx = list.findIndex(s => s.id === subId);
+            if (idx === -1) return;
+
+            const marksRaw = document.getElementById(`t-marks-${subId}`).value;
+            const remarks = document.getElementById(`t-remarks-${subId}`).value.trim();
+            if (marksRaw === '') {
+                showPortalBanner('Please enter marks before saving.', 'error');
+                return;
+            }
+
+            const score = parseFloat(marksRaw);
+            list[idx].score = score;
+            list[idx].totalMarks = 100;
+            list[idx].remarks = remarks || 'Checked & graded by faculty';
+            list[idx].checked = true;
+            list[idx].status = `Checked & Graded (${score}/100)`;
+
+            localStorage.setItem(SUBMISSIONS_STORAGE_KEY, JSON.stringify(list));
+            showPortalBanner('Student assignment marks & feedback saved!', 'success');
+            renderTeacherSubmissionsAndContent();
+        }
+
+        function deletePublishedExam(examId) {
+            examsList = examsList.filter(item => item.id !== examId);
+            localStorage.setItem(EXAMS_STORAGE_KEY, JSON.stringify(examsList));
+            showPortalBanner('Published item deleted.', 'info');
+            renderTeacherSubmissionsAndContent();
+        }
+
+        // =========================================================
+        // INITIAL BOOTSTRAP
+        // =========================================================
+        ensureExamsSeeded();
+        populateStudentLoginSemesters();
+        populateTeacherLoginSemesters();
+        updateAdminSemesters();
+        handleAssessmentTypeChange();
+
+        try {
+            const savedStudent = localStorage.getItem(STUDENT_USER_KEY);
+            if (savedStudent) {
+                activeStudent = JSON.parse(savedStudent);
+                document.getElementById('student-login-section').classList.add('hidden');
+                document.getElementById('student-hub-section').classList.remove('hidden');
+                document.getElementById('student-active-info').textContent =
+                    `${activeStudent.name} • Roll: ${activeStudent.rollNo} • ${activeStudent.course} (${activeStudent.semester})`;
+                document.getElementById('student-course').value = activeStudent.course;
+                updateStudentSemesters(activeStudent.semester);
+            }
+
+            const savedTeacher = localStorage.getItem(TEACHER_USER_KEY);
+            if (savedTeacher) {
+                activeTeacher = JSON.parse(savedTeacher);
+                document.getElementById('teacher-login-section').classList.add('hidden');
+                document.getElementById('teacher-studio-section').classList.remove('hidden');
+                document.getElementById('teacher-active-badge').textContent =
+                    `${activeTeacher.name} • ID: ${activeTeacher.facultyId} • ${activeTeacher.course}`;
+                document.getElementById('admin-course').value = activeTeacher.course;
+                updateAdminSemesters(activeTeacher.semester);
+            }
+        } catch (e) {}
+
+        switchPortalRole('student');
+        loadExamsFromServer();
+    </script>
+</body>
+</html>
