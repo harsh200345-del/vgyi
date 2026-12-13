@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduSphere & RKGIT Fee Portal | Academic & Hostel Fee Management</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        @keyframes fadeSlideDown {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-toast {
+            animation: fadeSlideDown 0.2s ease-out forwards;
+        }
+        @media print {
+            body {
+                background: #ffffff !important;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-clean {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen flex flex-col">
+
+    <!-- =================================================================== -->
+    <!-- TOP INSTITUTIONAL NAVIGATION BAR                                    -->
+    <!-- =================================================================== -->
+    <header class="bg-slate-950 text-white shadow-lg sticky top-0 z-30 border-b border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 py-3.5 flex flex-col xl:flex-row justify-between items-center gap-3">
+            <!-- Brand Identity -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-blue-500 to-emerald-500 flex items-center justify-center font-black text-sm shadow-md shrink-0">
+                    ES
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="text-base sm:text-lg font-extrabold tracking-tight">EduSphere &amp; RKGIT Fee Portal</h1>
+                        <span id="headerPortalStatusPill" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-400/30">
+                            Academic Fee &bull; Student View
+                        </span>
+                    </div>
+                    <p class="text-[11px] text-slate-400">Raj Kumar Goel Institute of Technology (RKGIT), Ghaziabad &bull; Academic &amp; Hostel Accounts</p>
+                </div>
+            </div>
+
+            <!-- Dual Switchers: 1) Portal (Academic / Hostel) & 2) View (Student / Accounts Office) -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <!-- Portal Switcher -->
+                <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button type="button" id="navPortalAcademicBtn" onclick="handlePortalSwitch('academic')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow">
+                        🎓 Academic Fee Portal
+                    </button>
+                    <button type="button" id="navPortalHostelBtn" onclick="handlePortalSwitch('hostel')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                        🏠 Hostel Fee Portal
+                    </button>
+                </div>
+
+                <!-- Role View Switcher -->
+                <div class="inline-flex bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button type="button" id="navRoleStudentBtn" onclick="handleRoleViewSwitch('student')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow">
+                        👤 Student View
+                    </button>
+                    <button type="button" id="navRoleAccountsBtn" onclick="handleRoleViewSwitch('accounts')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white">
+                        🏢 Accounts Office Upload View
+                    </button>
+                </div>
+
+                <span id="headerActiveSessionChip" class="hidden text-xs font-semibold bg-slate-900 border border-slate-700 text-emerald-300 px-3 py-1.5 rounded-xl"></span>
+
+                <button type="button" id="headerLogoutBtn" onclick="logoutActiveSession()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition shadow">
+                    Logout
+                </button>
+
+                <button type="button" onclick="resetDemoDatabase()" title="Reset demo student & fee data" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-bold transition">
+                    ↺ Reset Demo
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Global Alert Banner -->
+    <div id="globalAlertBanner" class="hidden max-w-7xl w-full mx-auto px-4 pt-4 no-print">
+        <div id="globalAlertBox" class="p-3.5 rounded-xl border text-xs sm:text-sm font-semibold shadow-sm flex items-center justify-between gap-3">
+            <span id="globalAlertText"></span>
+            <button type="button" onclick="hideGlobalAlert()" class="text-xs font-extrabold underline shrink-0">Dismiss</button>
+        </div>
+    </div>
+
+    <!-- Floating Toast Notifications -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full px-4 sm:px-0 pointer-events-none no-print"></div>
+
+    <!-- =================================================================== -->
+    <!-- STRICT ROLE ISOLATION ACCESS DENIED MODAL                          -->
+    <!-- =================================================================== -->
+    <div id="roleDeniedModal" class="hidden fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white max-w-md w-full rounded-2xl shadow-2xl border-2 border-rose-600 overflow-hidden">
+            <div class="bg-rose-600 text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="deniedModalTitle" class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                    <span>🚫</span> Access Denied — Role Locked
+                </h3>
+                <button type="button" onclick="closeRoleDeniedModal()" class="text-white/80 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p id="deniedModalMessage" class="text-sm font-bold text-slate-900 leading-relaxed"></p>
+                <div class="bg-rose-50 border border-rose-200 rounded-xl p-3 text-xs text-rose-800 font-medium">
+                    Current Session: <span id="deniedModalSessionInfo" class="font-bold"></span>
+                </div>
+                <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+                    <button type="button" onclick="closeRoleDeniedModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-xs font-bold hover:bg-slate-100">
+                        Stay in Current View
+                    </button>
+                    <button type="button" id="deniedModalLogoutSwitchBtn" onclick="logoutAndProceedToTarget()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow">
+                        Logout &amp; Switch
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- MAIN PORTAL WORKSPACE                                               -->
+    <!-- =================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-grow w-full space-y-6">
+
+        <!-- =============================================================== -->
+        <!-- 1. UNAUTHENTICATED LOGIN / REGISTRATION SCREEN                  -->
+        <!-- =============================================================== -->
+        <section id="unauthenticatedSection" class="max-w-2xl mx-auto bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-8 space-y-5 no-print">
+            <div class="text-center space-y-1.5">
+                <span id="authPortalBadge" class="inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    Academic Fee Portal
+                </span>
+                <h2 id="authHeading" class="text-2xl font-extrabold text-slate-900">Student Fee Login</h2>
+                <p id="authSubheading" class="text-xs text-slate-500">Sign in with your Roll Number / Student ID and Password to check your fee structure, submitted amount, and balance left.</p>
+            </div>
+
+            <!-- Sub-Tabs for Student View (Login vs Register) or Accounts Office Login -->
+            <div id="studentAuthSubTabs" class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl border border-slate-200 text-xs font-bold">
+                <button type="button" id="subTabStudentLoginBtn" onclick="setStudentAuthSubMode('login')" class="py-2 rounded-lg bg-slate-900 text-white shadow transition">
+                    🔐 Student Login
+                </button>
+                <button type="button" id="subTabStudentRegisterBtn" onclick="setStudentAuthSubMode('register')" class="py-2 rounded-lg text-slate-700 hover:text-slate-950 transition">
+                    📝 New Student Registration
+                </button>
+            </div>
+
+            <!-- A. STUDENT LOGIN FORM -->
+            <form id="studentLoginForm" onsubmit="handleStudentLogin(event)" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="stuLoginRollInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Student Roll Number / ID</label>
+                        <input type="text" id="stuLoginRollInput" required placeholder="e.g., STU2026_101" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="stuLoginPassInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                        <input type="password" id="stuLoginPassInput" required placeholder="Enter student password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                </div>
+                <p id="studentLoginError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+                <button type="submit" id="studentLoginSubmitBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                    Sign In to Student Fee Portal
+                </button>
+
+                <!-- 1-Click Demo Student Login Buttons -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">1-Click Demo Student Login</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+                        <button type="button" onclick="quickDemoStudentLogin('STU2026_101', 'fee123')" class="text-left p-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition">
+                            <div class="font-extrabold text-emerald-950">⚡ Login as STU2026_101 (Aarav Sharma)</div>
+                            <div class="text-[11px] text-emerald-800 font-mono mt-0.5">ID: STU2026_101 &bull; Pass: fee123</div>
+                        </button>
+                        <button type="button" onclick="quickDemoStudentLogin('STU2026_102', 'fee123')" class="text-left p-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 transition">
+                            <div class="font-extrabold text-amber-950">⚡ Login as STU2026_102 (Priya Verma)</div>
+                            <div class="text-[11px] text-amber-800 font-mono mt-0.5">ID: STU2026_102 &bull; Pass: fee123</div>
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <!-- B. NEW STUDENT REGISTRATION FORM -->
+            <form id="studentRegisterForm" onsubmit="handleNewStudentRegister(event)" class="hidden space-y-3.5 text-xs">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label for="regRollNo" class="block font-bold text-slate-700 mb-1">Roll Number / ID *</label>
+                        <input type="text" id="regRollNo" required placeholder="e.g., STU2026_105" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="regFullName" class="block font-bold text-slate-700 mb-1">Full Name *</label>
+                        <input type="text" id="regFullName" required placeholder="e.g., Rohan Gupta" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="regPassword" class="block font-bold text-slate-700 mb-1">Password *</label>
+                        <input type="password" id="regPassword" required placeholder="Create password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 focus:ring-2 focus:ring-indigo-600 focus:outline-none">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                    <div>
+                        <label for="regCourse" class="block font-bold text-slate-700 mb-1">Course *</label>
+                        <select id="regCourse" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                            <option value="BTech">BTech</option>
+                            <option value="MTech">MTech</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BBA">BBA</option>
+                            <option value="MBA">MBA</option>
+                            <option value="BPharma">BPharma</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="regYear" class="block font-bold text-slate-700 mb-1">Year *</label>
+                        <select id="regYear" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                            <option value="1st Year">1st Year</option>
+                            <option value="2nd Year" selected>2nd Year</option>
+                            <option value="3rd Year">3rd Year</option>
+                            <option value="4th Year">4th Year</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="regSemester" class="block font-bold text-slate-700 mb-1">Semester *</label>
+                        <select id="regSemester" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                            <option value="Semester 1">Semester 1</option>
+                            <option value="Semester 2">Semester 2</option>
+                            <option value="Semester 3" selected>Semester 3</option>
+                            <option value="Semester 4">Semester 4</option>
+                            <option value="Semester 5">Semester 5</option>
+                            <option value="Semester 6">Semester 6</option>
+                            <option value="Semester 7">Semester 7</option>
+                            <option value="Semester 8">Semester 8</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="regHostelBlock" class="block font-bold text-slate-700 mb-1">Hostel Block / Room</label>
+                        <input type="text" id="regHostelBlock" value="Block A • Room 305 (2-Seater)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                    </div>
+                </div>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition shadow">
+                    Register Student Account &amp; Sign In
+                </button>
+            </form>
+
+            <!-- C. ACCOUNTS OFFICE LOGIN FORM (Academic or Hostel depending on activePortal) -->
+            <form id="accountsLoginForm" onsubmit="handleAccountsOfficeLogin(event)" class="hidden space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="accStaffIdInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Accounts Staff ID</label>
+                        <input type="text" id="accStaffIdInput" required placeholder="Enter Accounts Staff ID" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="accStaffPassInput" class="block text-xs font-bold uppercase text-slate-600 mb-1">Password</label>
+                        <input type="password" id="accStaffPassInput" required placeholder="Enter Accounts password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                </div>
+                <p id="accountsLoginError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl p-2.5"></p>
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition shadow">
+                    Sign In to Accounts Office Upload Portal
+                </button>
+
+                <!-- 1-Click Demo Accounts Login -->
+                <div id="accountsDemoBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                    <div>
+                        <div id="accDemoTitle" class="font-extrabold text-slate-900">Academic Accounts Office Demo</div>
+                        <div id="accDemoCreds" class="text-slate-600 font-mono mt-0.5">ID: ACC2026_ACAD &bull; Pass: accounts123</div>
+                    </div>
+                    <button type="button" onclick="quickDemoAccountsLogin()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold transition shadow shrink-0">
+                        ⚡ 1-Click Accounts Login
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 2. AUTHENTICATED STUDENT FEE DASHBOARD (ACADEMIC OR HOSTEL)     -->
+        <!-- =============================================================== -->
+        <section id="studentDashboardSection" class="hidden space-y-6">
+            <!-- Student Profile Header & Print Action -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 print-clean">
+                <div class="space-y-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="stuDashPortalPill" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase">
+                            Academic Fee Statement
+                        </span>
+                        <span id="stuDashRollBadge" class="text-xs font-mono font-bold text-slate-600"></span>
+                    </div>
+                    <h2 id="stuDashName" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h2>
+                    <p id="stuDashAcademicMeta" class="text-xs font-semibold text-slate-600"></p>
+                    <p id="stuDashHostelMeta" class="hidden text-xs font-semibold text-teal-800 bg-teal-50 border border-teal-200 rounded-lg px-2.5 py-1 inline-block mt-1"></p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2.5 no-print">
+                    <button type="button" id="stuPrintStatementBtn" onclick="window.print()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow transition">
+                        🖨️ Print Fee Statement
+                    </button>
+                    <button type="button" onclick="logoutActiveSession()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                        Logout Student
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3 Summary KPI Cards: Total Fee Structure, Total Submitted Fee, Remaining Balance / Fee Left -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm print-clean">
+                    <div id="stuKpiTotalLabel" class="text-xs font-bold uppercase text-slate-500">Total Academic Fee Structure</div>
+                    <div id="stuKpiTotalVal" class="text-2xl sm:text-3xl font-black text-slate-900 mt-1">₹0</div>
+                    <div class="text-xs text-slate-500 mt-1">Uploaded by Accounts Office</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-emerald-200 bg-emerald-50/30 shadow-sm print-clean">
+                    <div id="stuKpiPaidLabel" class="text-xs font-bold uppercase text-emerald-700">Total Submitted Fee</div>
+                    <div id="stuKpiPaidVal" class="text-2xl sm:text-3xl font-black text-emerald-700 mt-1">₹0</div>
+                    <div class="text-xs text-emerald-800/80 mt-1">Verified amount deposited</div>
+                </div>
+                <div class="bg-white rounded-2xl p-5 border border-rose-200 bg-rose-50/30 shadow-sm print-clean">
+                    <div id="stuKpiLeftLabel" class="text-xs font-bold uppercase text-rose-700">Remaining Balance / Fee Left</div>
+                    <div id="stuKpiLeftVal" class="text-2xl sm:text-3xl font-black text-rose-700 mt-1">₹0</div>
+                    <div id="stuKpiStatusText" class="text-xs font-bold mt-1"></div>
+                </div>
+            </div>
+
+            <!-- Fee Submission Progress Bar -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-2.5 print-clean">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-extrabold text-slate-800">Fee Clearance Progress</span>
+                    <span id="stuProgressSummaryText" class="font-bold text-slate-600">0% Submitted (₹0 of ₹0)</span>
+                </div>
+                <div class="w-full h-3.5 rounded-full bg-slate-200 overflow-hidden">
+                    <div id="stuProgressBarFill" class="h-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- Itemized Fee Structure Breakdown Table -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4 print-clean">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div>
+                        <h3 id="stuTableHeading" class="text-base font-extrabold text-slate-900">📋 Itemized Fee Structure Breakdown</h3>
+                        <p class="text-xs text-slate-500">Shows Fee Structured vs. Submitted vs. Left per component head.</p>
+                    </div>
+                    <span id="stuStatusChip" class="text-xs font-extrabold px-3 py-1 rounded-full"></span>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-slate-200 text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold border-b border-slate-200">
+                                <th class="p-3 border-r w-12 text-center">#</th>
+                                <th class="p-3 border-r">Fee Head / Component</th>
+                                <th class="p-3 text-right border-r">Fee Structured (₹)</th>
+                                <th class="p-3 text-right border-r">Submitted (₹)</th>
+                                <th class="p-3 text-right">Fee Left (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stuItemizedTbody"></tbody>
+                        <tfoot id="stuItemizedTfoot" class="bg-slate-50 font-black text-slate-900 border-t-2 border-slate-300"></tfoot>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payment Receipt History -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-3 print-clean">
+                <h3 class="text-base font-extrabold text-slate-900">🧾 Payment Receipt History</h3>
+                <div id="stuReceiptsContainer" class="space-y-2 text-xs"></div>
+            </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- 3. AUTHENTICATED ACCOUNTS OFFICE UPLOAD & LEDGER DASHBOARD      -->
+        <!-- =============================================================== -->
+        <section id="accountsDashboardSection" class="hidden space-y-6">
+            <!-- Accounts Office Header -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="accDashRolePill" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase">
+                            Academic Accounts Office
+                        </span>
+                        <span id="accDashStaffIdBadge" class="text-xs font-mono font-bold text-slate-600"></span>
+                    </div>
+                    <h2 id="accDashStaffName" class="text-xl font-extrabold text-slate-900 mt-1"></h2>
+                    <p id="accDashSubtitle" class="text-xs text-slate-500">Upload itemized fee structures, add custom fee heads, and update submitted or remaining fees.</p>
+                </div>
+                <button type="button" onclick="logoutActiveSession()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                    Logout Accounts Office
+                </button>
+            </div>
+
+            <!-- Step 1: Select / Search Student or Register New Student Fee Record -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <h3 class="text-base font-extrabold text-slate-900">1. Select Student Record or Add New Student</h3>
+                    <button type="button" onclick="toggleQuickNewStudentDrawer()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                        + Register New Student Fee Record
+                    </button>
+                </div>
+
+                <!-- Optional Inline New Student Creation Drawer -->
+                <form id="accQuickNewStudentForm" onsubmit="handleAccountsAddNewStudent(event)" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 text-xs">
+                    <div class="font-extrabold text-slate-800">Create New Student Profile</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2.5">
+                        <input type="text" id="accNewRoll" required placeholder="Roll No / ID *" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                        <input type="text" id="accNewName" required placeholder="Student Name *" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                        <select id="accNewCourse" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-bold">
+                            <option value="BTech">BTech</option>
+                            <option value="MTech">MTech</option>
+                            <option value="BCA">BCA</option>
+                            <option value="BBA">BBA</option>
+                            <option value="MBA">MBA</option>
+                            <option value="BPharma">BPharma</option>
+                        </select>
+                        <input type="text" id="accNewYear" value="2nd Year" placeholder="Year" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                        <input type="text" id="accNewSem" value="Semester 3" placeholder="Semester" class="bg-white border border-slate-300 rounded-xl px-3 py-2 font-semibold">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl px-3 py-2 shadow">
+                            Save Student
+                        </button>
+                    </div>
+                </form>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs">
+                    <div>
+                        <label for="accStudentSearchInput" class="block font-bold uppercase text-slate-600 mb-1">Search by Roll Number or Name</label>
+                        <input type="text" id="accStudentSearchInput" oninput="filterAccountsStudentDropdown()" placeholder="Type Roll No (e.g. STU2026_101) or student name..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 font-semibold focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="accStudentSelectDropdown" class="block font-bold uppercase text-slate-600 mb-1">Active Student Selected for Fee Upload</label>
+                        <select id="accStudentSelectDropdown" onchange="loadStudentIntoAccountsEditor()" class="w-full bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 font-bold text-slate-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Itemized Fee Structure Builder & Submitted / Fee Left Editor -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 id="accEditorHeading" class="text-base font-extrabold text-slate-900">2. Upload Itemized Fee Structure &amp; Update Submitted / Remaining Fee</h3>
+                        <p id="accEditorStudentMeta" class="text-xs text-slate-500"></p>
+                    </div>
+                    <button type="button" onclick="addCustomFeeHeadRow()" class="px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-extrabold transition">
+                        + Add Custom Fee Head
+                    </button>
+                </div>
+
+                <!-- Hostel Metadata Inputs (Shown when activePortal === 'hostel') -->
+                <div id="accHostelMetaFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs bg-teal-50/60 border border-teal-200 rounded-xl p-4">
+                    <div>
+                        <label for="accHostelRoomInput" class="block font-bold text-teal-900 mb-1">Hostel Room &amp; Block</label>
+                        <input type="text" id="accHostelRoomInput" placeholder="e.g., Block A • Room 204 (2-Seater AC)" class="w-full bg-white border border-teal-300 rounded-xl px-3 py-2 font-semibold">
+                    </div>
+                    <div>
+                        <label for="accHostelMessInput" class="block font-bold text-teal-900 mb-1">Mess Plan</label>
+                        <input type="text" id="accHostelMessInput" placeholder="e.g., Full Veg Mess Plan" class="w-full bg-white border border-teal-300 rounded-xl px-3 py-2 font-semibold">
+                    </div>
+                </div>
+
+                <!-- Dynamic Itemized Fee Heads Table -->
+                <div class="overflow-x-auto text-xs">
+                    <table class="w-full text-left border-collapse border border-slate-200">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold border-b border-slate-200">
+                                <th class="p-2.5 border-r">Fee Head / Component Name</th>
+                                <th class="p-2.5 border-r w-48 text-right">Fee Structured Amount (₹)</th>
+                                <th class="p-2.5 text-center w-24">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accFeeHeadsEditorBody"></tbody>
+                    </table>
+                </div>
+
+                <!-- Submitted Fee vs Fee Left Interactive Inputs + Receipt Transaction Note -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 text-xs bg-slate-50 border border-slate-200 rounded-xl p-4">
+                    <div>
+                        <label class="block font-bold uppercase text-slate-600 mb-1">Total Structured (Auto)</label>
+                        <div id="accLiveTotalStructured" class="bg-white border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-black text-slate-900">₹0</div>
+                    </div>
+                    <div>
+                        <label for="accLiveSubmittedInput" class="block font-bold uppercase text-emerald-800 mb-1">Submitted Fee (₹)</label>
+                        <input type="number" min="0" id="accLiveSubmittedInput" oninput="syncAccountsEditorFromSubmitted()" class="w-full bg-white border border-emerald-400 rounded-xl px-3 py-2 text-sm font-extrabold text-emerald-900 focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="accLiveFeeLeftInput" class="block font-bold uppercase text-rose-800 mb-1">Fee Left / Due (₹)</label>
+                        <input type="number" min="0" id="accLiveFeeLeftInput" oninput="syncAccountsEditorFromFeeLeft()" class="w-full bg-white border border-rose-400 rounded-xl px-3 py-2 text-sm font-extrabold text-rose-900 focus:ring-2 focus:ring-rose-600 focus:outline-none">
+                    </div>
+                    <div>
+                        <label for="accReceiptNoteInput" class="block font-bold uppercase text-slate-600 mb-1">Transaction Receipt Note</label>
+                        <input type="text" id="accReceiptNoteInput" placeholder="e.g., Installment #2 via NEFT" class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs font-semibold">
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs">
+                        <label for="accTransactionDateInput" class="font-bold text-slate-600">Receipt Date:</label>
+                        <input type="date" id="accTransactionDateInput" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 font-semibold">
+                    </div>
+                    <button type="button" onclick="saveAccountsFeeUpdate()" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow transition">
+                        💾 Upload Fee Structure &amp; Save Ledger
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 3: Complete All-Students Fee Ledger -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <h3 id="accAllLedgerHeading" class="text-base font-extrabold text-slate-900">3. Complete All-Students Fee Ledger</h3>
+                    <span class="text-xs font-semibold text-slate-500">Click "Edit" on any student row to load into the uploader above</span>
+                </div>
+
+                <div class="overflow-x-auto text-xs">
+                    <table class="w-full text-left border-collapse border border-slate-200">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 uppercase font-extrabold border-b border-slate-200">
+                                <th class="p-2.5 border-r">Roll No / ID</th>
+                                <th class="p-2.5 border-r">Student Name</th>
+                                <th class="p-2.5 border-r">Details</th>
+                                <th class="p-2.5 text-right border-r">Structured (₹)</th>
+                                <th class="p-2.5 text-right border-r">Submitted (₹)</th>
+                                <th class="p-2.5 text-right border-r">Fee Left (₹)</th>
+                                <th class="p-2.5 text-center border-r">Status</th>
+                                <th class="p-2.5 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="accCompleteLedgerBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-300 py-4 text-center text-xs text-slate-500 mt-auto no-print">
+        &copy; 2026 EduSphere &amp; Raj Kumar Goel Institute of Technology (RKGIT), Ghaziabad &bull; Academic &amp; Hostel Fee Portal
+    </footer>
+
+    <!-- =================================================================== -->
+    <!-- JAVASCRIPT STATE, STRICT ROLE ISOLATION & FEE LEDGER LOGIC          -->
+    <!-- =================================================================== -->
+    <script>
+        const STORAGE_KEY_DB = 'edusphere_fee_portal_v1';
+        const STORAGE_KEY_SESSION = 'edusphere_fee_portal_session_v1';
+
+        const ACCOUNTS_CREDENTIALS = {
+            academic: { staffId: 'ACC2026_ACAD', password: 'accounts123', name: 'Mr. Vikramaditya Joshi (Academic Accounts Officer)' },
+            hostel: { staffId: 'ACC2026_HOST', password: 'hostel123', name: 'Mrs. Kavita Agarwal (Hostel Accounts Officer)' }
+        };
+
+        const INITIAL_DEMO_DB = {
+            students: [
+                {
+                    id: 'STU2026_101',
+                    password: 'fee123',
+                    name: 'Aarav Sharma',
+                    course: 'BTech',
+                    year: '2nd Year',
+                    semester: 'Semester 3',
+                    academic: {
+                        heads: [
+                            { label: 'Tuition Fee', amount: 85000 },
+                            { label: 'Lab & Library Fee', amount: 12000 },
+                            { label: 'Examination & University Fee', amount: 8500 },
+                            { label: 'Development & Activity Fee', amount: 6500 }
+                        ],
+                        submitted: 82000,
+                        receipts: [
+                            { receiptNo: 'ACAD-2026-4101', date: '2026-08-12', amount: 55000, note: '1st Installment via NEFT' },
+                            { receiptNo: 'ACAD-2026-4289', date: '2026-10-04', amount: 27000, note: '2nd Installment via UPI' }
+                        ]
+                    },
+                    hostel: {
+                        roomBlock: 'Boys Hostel Block A • Room 204 (2-Seater AC)',
+                        messPlan: 'Full Veg & Jain Dining Plan',
+                        heads: [
+                            { label: 'Hostel Room Rent', amount: 44000 },
+                            { label: 'Mess & Dining Charges', amount: 36000 },
+                            { label: 'Hostel Security & Maintenance', amount: 6000 },
+                            { label: 'Electricity & Wi-Fi Charges', amount: 4000 }
+                        ],
+                        submitted: 90000,
+                        receipts: [
+                            { receiptNo: 'HOST-2026-7710', date: '2026-08-15', amount: 90000, note: 'Full Annual Hostel & Mess Fee Paid' }
+                        ]
+                    }
+                },
+                {
+                    id: 'STU2026_102',
+                    password: 'fee123',
+                    name: 'Priya Verma',
+                    course: 'BTech',
+                    year: '2nd Year',
+                    semester: 'Semester 3',
+                    academic: {
+                        heads: [
+                            { label: 'Tuition Fee', amount: 85000 },
+                            { label: 'Lab & Library Fee', amount: 12000 },
+                            { label: 'Examination & University Fee', amount: 8500 },
+                            { label: 'Development & Activity Fee', amount: 6500 }
+                        ],
+                        submitted: 45000,
+                        receipts: [
+                            { receiptNo: 'ACAD-2026-4134', date: '2026-08-18', amount: 45000, note: 'Initial Admission Installment' }
+                        ]
+                    },
+                    hostel: {
+                        roomBlock: 'Girls Hostel Block B • Room 118 (3-Seater)',
+                        messPlan: 'Standard Dining Plan',
+                        heads: [
+                            { label: 'Hostel Room Rent', amount: 35000 },
+                            { label: 'Mess & Dining Charges', amount: 34000 },
+                            { label: 'Hostel Security & Maintenance', amount: 5000 },
+                            { label: 'Electricity & Wi-Fi Charges', amount: 3500 }
+                        ],
+                        submitted: 35000,
+                        receipts: [
+                            { receiptNo: 'HOST-2026-7745', date: '2026-08-20', amount: 35000, note: 'Semester 3 Hostel Part Payment' }
+                        ]
+                    }
+                }
+            ]
+        };
+
+        let feeDatabase = loadDatabase();
+        // Session object: { role: 'student' | 'accounts', portal: 'academic' | 'hostel', id: string, name: string } | null
+        let activeSession = loadSession();
+        let currentPortal = activeSession ? activeSession.portal : 'academic'; // 'academic' | 'hostel'
+        let currentRoleView = activeSession ? activeSession.role : 'student'; // 'student' | 'accounts'
+        let studentAuthSubMode = 'login'; // 'login' | 'register'
+        let pendingRoleSwitchTarget = null;
+        let editorHeadsDraft = [];
+
+        function loadDatabase() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_DB);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.students) && parsed.students.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const fresh = JSON.parse(JSON.stringify(INITIAL_DEMO_DB));
+            localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(fresh));
+            return fresh;
+        }
+
+        function saveDatabase() {
+            localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(feeDatabase));
+        }
+
+        function loadSession() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_SESSION);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function saveSession(sess) {
+            activeSession = sess;
+            if (sess) {
+                localStorage.setItem(STORAGE_KEY_SESSION, JSON.stringify(sess));
+            } else {
+                localStorage.removeItem(STORAGE_KEY_SESSION);
+            }
+        }
+
+        function resetDemoDatabase() {
+            const fresh = JSON.parse(JSON.stringify(INITIAL_DEMO_DB));
+            localStorage.setItem(STORAGE_KEY_DB, JSON.stringify(fresh));
+            feeDatabase = fresh;
+            renderApplication();
+            showToast('Demo student & fee database reset to initial state.', 'info');
+        }
+
+        function formatRupees(val) {
+            const num = Number.isFinite(Number(val)) ? Math.round(Number(val)) : 0;
+            return '₹' + num.toLocaleString('en-IN');
+        }
+
+        // ===================================================================
+        // TOASTS, ALERTS & STRICT ROLE ISOLATION GUARD
+        // ===================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-900 text-white border-emerald-500',
+                error: 'bg-rose-900 text-white border-rose-500',
+                info: 'bg-slate-900 text-white border-indigo-500'
+            };
+            toast.className = `animate-toast pointer-events-auto border-l-4 rounded-xl px-4 py-3 text-xs font-bold shadow-xl ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 260);
+            }, 3400);
+        }
+
+        function showGlobalAlert(message, type = 'error') {
+            const banner = document.getElementById('globalAlertBanner');
+            const box = document.getElementById('globalAlertBox');
+            const text = document.getElementById('globalAlertText');
+            banner.classList.remove('hidden');
+            text.textContent = message;
+            if (type === 'error') {
+                box.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold shadow-sm flex items-center justify-between gap-3 bg-rose-50 text-rose-900 border-rose-400';
+            } else {
+                box.className = 'p-3.5 rounded-xl border text-xs sm:text-sm font-bold shadow-sm flex items-center justify-between gap-3 bg-indigo-50 text-indigo-900 border-indigo-400';
+            }
+        }
+
+        function hideGlobalAlert() {
+            document.getElementById('globalAlertBanner').classList.add('hidden');
+        }
+
+        function openRoleDeniedModal(title, message, sessionText, targetPortal, targetRoleView) {
+            pendingRoleSwitchTarget = { targetPortal, targetRoleView };
+            document.getElementById('deniedModalTitle').innerHTML = `<span>🚫</span> ${title}`;
+            document.getElementById('deniedModalMessage').textContent = message;
+            document.getElementById('deniedModalSessionInfo').textContent = sessionText;
+            document.getElementById('deniedModalLogoutSwitchBtn').textContent =
+                targetRoleView === 'accounts' ? 'Logout Student & Open Accounts Login' : 'Logout Accounts & Open Student Login';
+            document.getElementById('roleDeniedModal').classList.remove('hidden');
+            showGlobalAlert(message, 'error');
+        }
+
+        function closeRoleDeniedModal() {
+            pendingRoleSwitchTarget = null;
+            document.getElementById('roleDeniedModal').classList.add('hidden');
+        }
+
+        function logoutAndProceedToTarget() {
+            const target = pendingRoleSwitchTarget || { targetPortal: currentPortal, targetRoleView: 'student' };
+            closeRoleDeniedModal();
+            saveSession(null);
+            hideGlobalAlert();
+            currentPortal = target.targetPortal;
+            currentRoleView = target.targetRoleView;
+            renderApplication();
+            showToast('Logged out previous session. Switched view.', 'info');
+        }
+
+        function handlePortalSwitch(nextPortal) {
+            // If an Accounts Office user is logged into Academic Accounts and clicks Hostel Fee Portal,
+            // enforce separate Academic vs Hostel Accounts credentials.
+            if (activeSession && activeSession.role === 'accounts' && activeSession.portal !== nextPortal) {
+                openRoleDeniedModal(
+                    `Access Denied — ${activeSession.portal === 'academic' ? 'Academic' : 'Hostel'} Accounts Locked`,
+                    `You are logged into the ${activeSession.portal === 'academic' ? 'Academic' : 'Hostel'} Accounts Office. Please log out first before signing into the ${nextPortal === 'academic' ? 'Academic' : 'Hostel'} Accounts Office.`,
+                    `Accounts Staff: ${activeSession.name} (${activeSession.id})`,
+                    nextPortal,
+                    'accounts'
+                );
+                return;
+            }
+
+            currentPortal = nextPortal;
+            if (activeSession) {
+                activeSession.portal = nextPortal;
+                saveSession(activeSession);
+            }
+            renderApplication();
+        }
+
+        function handleRoleViewSwitch(nextRoleView) {
+            if (activeSession) {
+                if (activeSession.role === 'student' && nextRoleView === 'accounts') {
+                    openRoleDeniedModal(
+                        'Access Denied — Students Cannot Open Accounts Office',
+                        'You are currently logged in as a STUDENT. Students are strictly blocked from opening the Accounts Office Upload View. Please log out first to sign in as Accounts Office staff.',
+                        `Student: ${activeSession.name} (${activeSession.id})`,
+                        currentPortal,
+                        'accounts'
+                    );
+                    return;
+                }
+                if (activeSession.role === 'accounts' && nextRoleView === 'student') {
+                    openRoleDeniedModal(
+                        'Access Denied — Accounts Staff Cannot Open Student View',
+                        'You are currently logged in as ACCOUNTS OFFICE staff. Accounts Office staff cannot open the Student View without logging out first.',
+                        `Accounts Staff: ${activeSession.name} (${activeSession.id})`,
+                        currentPortal,
+                        'student'
+                    );
+                    return;
+                }
+            }
+
+            currentRoleView = nextRoleView;
+            renderApplication();
+        }
+
+        function logoutActiveSession() {
+            saveSession(null);
+            hideGlobalAlert();
+            renderApplication();
+            showToast('Logged out securely.', 'info');
+        }
+
+        // ===================================================================
+        // MASTER RENDER CONTROLLER
+        // ===================================================================
+        function renderApplication() {
+            feeDatabase = loadDatabase();
+
+            // Update Top Nav Button Active States
+            const navAcad = document.getElementById('navPortalAcademicBtn');
+            const navHost = document.getElementById('navPortalHostelBtn');
+            const navStu = document.getElementById('navRoleStudentBtn');
+            const navAcc = document.getElementById('navRoleAccountsBtn');
+            const statusPill = document.getElementById('headerPortalStatusPill');
+            const sessionChip = document.getElementById('headerActiveSessionChip');
+            const logoutBtn = document.getElementById('headerLogoutBtn');
+
+            if (currentPortal === 'academic') {
+                navAcad.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow';
+                navHost.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+            } else {
+                navHost.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-white text-slate-950 shadow';
+                navAcad.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+            }
+
+            if (currentRoleView === 'student') {
+                navStu.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-indigo-600 text-white shadow';
+                navAcc.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+            } else {
+                navAcc.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-600 text-white shadow';
+                navStu.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition text-slate-300 hover:text-white';
+            }
+
+            statusPill.textContent = `${currentPortal === 'academic' ? 'Academic Fee' : 'Hostel Fee'} • ${currentRoleView === 'student' ? 'Student View' : 'Accounts Office'}`;
+
+            if (activeSession) {
+                sessionChip.textContent = `${activeSession.role === 'student' ? 'Student' : 'Accounts'}: ${activeSession.name} (${activeSession.id})`;
+                sessionChip.classList.remove('hidden');
+                logoutBtn.classList.remove('hidden');
+            } else {
+                sessionChip.classList.add('hidden');
+                logoutBtn.classList.add('hidden');
+            }
+
+            const unauthSec = document.getElementById('unauthenticatedSection');
+            const stuDashSec = document.getElementById('studentDashboardSection');
+            const accDashSec = document.getElementById('accountsDashboardSection');
+
+            if (!activeSession) {
+                unauthSec.classList.remove('hidden');
+                stuDashSec.classList.add('hidden');
+                accDashSec.classList.add('hidden');
+                renderUnauthenticatedForms();
+            } else if (activeSession.role === 'student') {
+                unauthSec.classList.add('hidden');
+                stuDashSec.classList.remove('hidden');
+                accDashSec.classList.add('hidden');
+                renderStudentDashboard();
+            } else {
+                unauthSec.classList.add('hidden');
+                stuDashSec.classList.add('hidden');
+                accDashSec.classList.remove('hidden');
+                renderAccountsDashboard();
+            }
+        }
+
+        // ===================================================================
+        // UNAUTHENTICATED VIEW & LOGIN / REGISTRATION HANDLERS
+        // ===================================================================
+        function renderUnauthenticatedForms() {
+            const portalBadge = document.getElementById('authPortalBadge');
+            const heading = document.getElementById('authHeading');
+            const subheading = document.getElementById('authSubheading');
+            const stuSubTabs = document.getElementById('studentAuthSubTabs');
+            const stuLoginForm = document.getElementById('studentLoginForm');
+            const stuRegForm = document.getElementById('studentRegisterForm');
+            const accLoginForm = document.getElementById('accountsLoginForm');
+
+            if (currentPortal === 'academic') {
+                portalBadge.textContent = 'Portal 1 • Academic Fee Portal';
+                portalBadge.className = 'inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
+            } else {
+                portalBadge.textContent = 'Portal 2 • Hostel Fee Portal';
+                portalBadge.className = 'inline-block text-[11px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200';
+            }
+
+            if (currentRoleView === 'student') {
+                stuSubTabs.classList.remove('hidden');
+                accLoginForm.classList.add('hidden');
+
+                if (studentAuthSubMode === 'login') {
+                    heading.textContent = currentPortal === 'academic' ? 'Academic Student Fee Login' : 'Hostel Student Fee Login';
+                    subheading.textContent = 'Sign in with your Roll Number / Student ID and Password to check your fee structure, submitted amount, and balance left.';
+                    stuLoginForm.classList.remove('hidden');
+                    stuRegForm.classList.add('hidden');
+                    document.getElementById('subTabStudentLoginBtn').className = 'py-2 rounded-lg bg-slate-900 text-white shadow transition';
+                    document.getElementById('subTabStudentRegisterBtn').className = 'py-2 rounded-lg text-slate-700 hover:text-slate-950 transition';
+                } else {
+                    heading.textContent = 'New Student Registration';
+                    subheading.textContent = 'Register a new student roll number with default Academic and Hostel fee structures.';
+                    stuRegForm.classList.remove('hidden');
+                    stuLoginForm.classList.add('hidden');
+                    document.getElementById('subTabStudentRegisterBtn').className = 'py-2 rounded-lg bg-slate-900 text-white shadow transition';
+                    document.getElementById('subTabStudentLoginBtn').className = 'py-2 rounded-lg text-slate-700 hover:text-slate-950 transition';
+                }
+            } else {
+                stuSubTabs.classList.add('hidden');
+                stuLoginForm.classList.add('hidden');
+                stuRegForm.classList.add('hidden');
+                accLoginForm.classList.remove('hidden');
+
+                const cred = ACCOUNTS_CREDENTIALS[currentPortal];
+                heading.textContent = currentPortal === 'academic' ? 'Academic Accounts Office Login' : 'Hostel Accounts Office Login';
+                subheading.textContent = 'Authorized staff sign-in to upload itemized fee structures and update submitted / remaining fees.';
+                document.getElementById('accDemoTitle').textContent =
+                    currentPortal === 'academic' ? 'Academic Accounts Office Demo' : 'Hostel Accounts Office Demo';
+                document.getElementById('accDemoCreds').textContent =
+                    `ID: ${cred.staffId} • Pass: ${cred.password}`;
+            }
+        }
+
+        function setStudentAuthSubMode(mode) {
+            studentAuthSubMode = mode;
+            renderUnauthenticatedForms();
+        }
+
+        function quickDemoStudentLogin(rollId, password) {
+            document.getElementById('stuLoginRollInput').value = rollId;
+            document.getElementById('stuLoginPassInput').value = password;
+            const st = feeDatabase.students.find(s => s.id.toLowerCase() === rollId.toLowerCase());
+            if (!st) return;
+            saveSession({ role: 'student', portal: currentPortal, id: st.id, name: st.name });
+            hideGlobalAlert();
+            renderApplication();
+            showToast(`Signed in as ${st.name} (${st.id}).`, 'success');
+        }
+
+        function handleStudentLogin(event) {
+            event.preventDefault();
+            const rollId = document.getElementById('stuLoginRollInput').value.trim();
+            const pass = document.getElementById('stuLoginPassInput').value;
+            const errEl = document.getElementById('studentLoginError');
+
+            const st = feeDatabase.students.find(s => s.id.toLowerCase() === rollId.toLowerCase());
+            if (!st) {
+                errEl.textContent = `No student found with Roll Number / ID "${rollId}". Use STU2026_101 or STU2026_102, or register a new student.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+            if ((st.password || 'fee123') !== pass) {
+                errEl.textContent = 'Incorrect password for this Roll Number / Student ID.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            saveSession({ role: 'student', portal: currentPortal, id: st.id, name: st.name });
+            hideGlobalAlert();
+            renderApplication();
+            showToast(`Welcome ${st.name}! Viewing your ${currentPortal === 'academic' ? 'Academic' : 'Hostel'} fee statement.`, 'success');
+        }
+
+        function handleNewStudentRegister(event) {
+            event.preventDefault();
+            const id = document.getElementById('regRollNo').value.trim();
+            const name = document.getElementById('regFullName').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const course = document.getElementById('regCourse').value;
+            const year = document.getElementById('regYear').value;
+            const semester = document.getElementById('regSemester').value;
+            const roomBlock = document.getElementById('regHostelBlock').value.trim() || 'Block A • Room 305';
+
+            if (feeDatabase.students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+                showToast(`Student Roll Number "${id}" already exists. Switching to login.`, 'error');
+                setStudentAuthSubMode('login');
+                document.getElementById('stuLoginRollInput').value = id;
+                return;
+            }
+
+            const newStudent = {
+                id,
+                password,
+                name,
+                course,
+                year,
+                semester,
+                academic: {
+                    heads: [
+                        { label: 'Tuition Fee', amount: 85000 },
+                        { label: 'Lab & Library Fee', amount: 12000 },
+                        { label: 'Examination & University Fee', amount: 8500 },
+                        { label: 'Development & Activity Fee', amount: 6500 }
+                    ],
+                    submitted: 0,
+                    receipts: []
+                },
+                hostel: {
+                    roomBlock,
+                    messPlan: 'Standard Dining Plan',
+                    heads: [
+                        { label: 'Hostel Room Rent', amount: 38000 },
+                        { label: 'Mess & Dining Charges', amount: 34000 },
+                        { label: 'Hostel Security & Maintenance', amount: 5000 },
+                        { label: 'Electricity & Wi-Fi Charges', amount: 3500 }
+                    ],
+                    submitted: 0,
+                    receipts: []
+                }
+            };
+
+            feeDatabase.students.push(newStudent);
+            saveDatabase();
+            saveSession({ role: 'student', portal: currentPortal, id: newStudent.id, name: newStudent.name });
+            renderApplication();
+            showToast(`Registered ${name} (${id}) and signed in.`, 'success');
+        }
+
+        function quickDemoAccountsLogin() {
+            const cred = ACCOUNTS_CREDENTIALS[currentPortal];
+            document.getElementById('accStaffIdInput').value = cred.staffId;
+            document.getElementById('accStaffPassInput').value = cred.password;
+            saveSession({ role: 'accounts', portal: currentPortal, id: cred.staffId, name: cred.name });
+            hideGlobalAlert();
+            renderApplication();
+            showToast(`Signed in to ${currentPortal === 'academic' ? 'Academic' : 'Hostel'} Accounts Office.`, 'success');
+        }
+
+        function handleAccountsOfficeLogin(event) {
+            event.preventDefault();
+            const staffId = document.getElementById('accStaffIdInput').value.trim();
+            const pass = document.getElementById('accStaffPassInput').value;
+            const errEl = document.getElementById('accountsLoginError');
+            const expected = ACCOUNTS_CREDENTIALS[currentPortal];
+
+            if (staffId.toLowerCase() !== expected.staffId.toLowerCase() || pass !== expected.password) {
+                errEl.textContent = `Invalid credentials for ${currentPortal === 'academic' ? 'Academic' : 'Hostel'} Accounts Office. Use ${expected.staffId} / ${expected.password}.`;
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            errEl.classList.add('hidden');
+            saveSession({ role: 'accounts', portal: currentPortal, id: expected.staffId, name: expected.name });
+            hideGlobalAlert();
+            renderApplication();
+            showToast(`Signed in as ${expected.name}.`, 'success');
+        }
+
+        // ===================================================================
+        // STUDENT FEE DASHBOARD RENDERING
+        // ===================================================================
+        function computeFeeBreakdown(heads, submittedTotal) {
+            const totalStructured = heads.reduce((sum, h) => sum + (Number(h.amount) || 0), 0);
+            const totalSubmitted = Math.min(totalStructured, Math.max(0, Number(submittedTotal) || 0));
+            const totalLeft = Math.max(0, totalStructured - totalSubmitted);
+
+            let remainingPool = totalSubmitted;
+            const rows = heads.map(h => {
+                const amt = Math.max(0, Number(h.amount) || 0);
+                const sub = Math.min(amt, remainingPool);
+                remainingPool = Math.max(0, remainingPool - sub);
+                const left = Math.max(0, amt - sub);
+                return { label: h.label, amount: amt, submitted: sub, left };
+            });
+
+            const pct = totalStructured > 0 ? Math.min(100, (totalSubmitted / totalStructured) * 100) : 100;
+            let statusLabel = 'Pending';
+            if (totalLeft === 0 && totalStructured > 0) statusLabel = 'Paid in Full';
+            else if (totalSubmitted > 0) statusLabel = 'Partial Due';
+
+            return { rows, totalStructured, totalSubmitted, totalLeft, pct, statusLabel };
+        }
+
+        function renderStudentDashboard() {
+            const st = feeDatabase.students.find(s => s.id === activeSession.id);
+            if (!st) {
+                logoutActiveSession();
+                return;
+            }
+
+            const isAcad = currentPortal === 'academic';
+            const sectionData = isAcad ? st.academic : st.hostel;
+            const breakdown = computeFeeBreakdown(sectionData.heads || [], sectionData.submitted || 0);
+
+            const pill = document.getElementById('stuDashPortalPill');
+            pill.textContent = isAcad ? 'Academic Fee Statement' : 'Hostel Fee Statement';
+            pill.className = isAcad
+                ? 'px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-[11px] font-extrabold uppercase'
+                : 'px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold uppercase';
+
+            document.getElementById('stuDashRollBadge').textContent = `Roll No / ID: ${st.id}`;
+            document.getElementById('stuDashName').textContent = st.name;
+            document.getElementById('stuDashAcademicMeta').textContent =
+                `Course: ${st.course} • ${st.year} • ${st.semester}`;
+
+            const hostelMetaEl = document.getElementById('stuDashHostelMeta');
+            if (!isAcad) {
+                hostelMetaEl.textContent = `🏠 ${st.hostel.roomBlock || 'Assigned Room'} • 🍽️ ${st.hostel.messPlan || 'Standard Mess'}`;
+                hostelMetaEl.classList.remove('hidden');
+            } else {
+                hostelMetaEl.classList.add('hidden');
+            }
+
+            document.getElementById('stuPrintStatementBtn').textContent =
+                isAcad ? '🖨️ Print Fee Statement' : '🖨️ Print Hostel Receipt';
+
+            document.getElementById('stuKpiTotalLabel').textContent =
+                isAcad ? 'Total Academic Fee Structure' : 'Total Hostel Fee Structure';
+            document.getElementById('stuKpiPaidLabel').textContent =
+                isAcad ? 'Total Submitted Fee' : 'Total Hostel Fee Submitted';
+            document.getElementById('stuKpiLeftLabel').textContent =
+                isAcad ? 'Remaining Balance / Fee Left' : 'Remaining Hostel Fee Left';
+
+            document.getElementById('stuKpiTotalVal').textContent = formatRupees(breakdown.totalStructured);
+            document.getElementById('stuKpiPaidVal').textContent = formatRupees(breakdown.totalSubmitted);
+            document.getElementById('stuKpiLeftVal').textContent = formatRupees(breakdown.totalLeft);
+
+            const statusTextEl = document.getElementById('stuKpiStatusText');
+            if (breakdown.totalLeft === 0) {
+                statusTextEl.textContent = '✓ All dues cleared (Paid in Full)';
+                statusTextEl.className = 'text-xs font-bold text-emerald-700 mt-1';
+            } else {
+                statusTextEl.textContent = `Balance payable: ${formatRupees(breakdown.totalLeft)}`;
+                statusTextEl.className = 'text-xs font-bold text-rose-700 mt-1';
+            }
+
+            // Progress Bar
+            document.getElementById('stuProgressSummaryText').textContent =
+                `${breakdown.pct.toFixed(1)}% Submitted (${formatRupees(breakdown.totalSubmitted)} of ${formatRupees(breakdown.totalStructured)})`;
+            const barFill = document.getElementById('stuProgressBarFill');
+            barFill.style.width = `${breakdown.pct.toFixed(1)}%`;
+            barFill.className = `h-full transition-all duration-300 ${breakdown.totalLeft === 0 ? 'bg-emerald-600' : 'bg-indigo-600'}`;
+
+            // Status Chip & Itemized Table
+            const statusChip = document.getElementById('stuStatusChip');
+            if (breakdown.statusLabel === 'Paid in Full') {
+                statusChip.textContent = 'Paid in Full';
+                statusChip.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800';
+            } else if (breakdown.statusLabel === 'Partial Due') {
+                statusChip.textContent = 'Partial Due';
+                statusChip.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-amber-100 text-amber-800';
+            } else {
+                statusChip.textContent = 'Pending';
+                statusChip.className = 'text-xs font-extrabold px-3 py-1 rounded-full bg-rose-100 text-rose-800';
+            }
+
+            document.getElementById('stuTableHeading').textContent =
+                isAcad ? '📋 Itemized Academic Fee Structure Breakdown' : '🏠 Itemized Hostel Fee Structure Breakdown';
+
+            document.getElementById('stuItemizedTbody').innerHTML = breakdown.rows.map((r, idx) => `
+                <tr class="border-b border-slate-200 hover:bg-slate-50">
+                    <td class="p-3 text-center font-bold text-slate-500 border-r">${idx + 1}</td>
+                    <td class="p-3 font-bold text-slate-900 border-r">${r.label}</td>
+                    <td class="p-3 text-right font-semibold text-slate-800 border-r">${formatRupees(r.amount)}</td>
+                    <td class="p-3 text-right font-bold text-emerald-700 border-r">${formatRupees(r.submitted)}</td>
+                    <td class="p-3 text-right font-extrabold ${r.left > 0 ? 'text-rose-700' : 'text-slate-500'}">${formatRupees(r.left)}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('stuItemizedTfoot').innerHTML = `
+                <tr>
+                    <td colspan="2" class="p-3 border-r uppercase">Grand Total (${isAcad ? 'Academic' : 'Hostel'})</td>
+                    <td class="p-3 text-right border-r">${formatRupees(breakdown.totalStructured)}</td>
+                    <td class="p-3 text-right text-emerald-700 border-r">${formatRupees(breakdown.totalSubmitted)}</td>
+                    <td class="p-3 text-right ${breakdown.totalLeft > 0 ? 'text-rose-700' : 'text-emerald-700'}">${formatRupees(breakdown.totalLeft)}</td>
+                </tr>
+            `;
+
+            // Payment Receipt History
+            const receipts = sectionData.receipts || [];
+            const receiptsBox = document.getElementById('stuReceiptsContainer');
+            if (receipts.length === 0) {
+                receiptsBox.innerHTML = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-center">No fee receipts recorded yet.</div>`;
+            } else {
+                receiptsBox.innerHTML = receipts.map(rec => `
+                    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                        <div>
+                            <span class="font-mono font-extrabold text-slate-900">${rec.receiptNo}</span>
+                            <span class="text-slate-500 ml-2">&bull; Date: ${rec.date} &bull; ${rec.note}</span>
+                        </div>
+                        <span class="font-black text-emerald-700 text-sm">+ ${formatRupees(rec.amount)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // ===================================================================
+        // ACCOUNTS OFFICE UPLOAD & COMPLETE LEDGER DASHBOARD
+        // ===================================================================
+        function renderAccountsDashboard() {
+            const isAcad = currentPortal === 'academic';
+            const pill = document.getElementById('accDashRolePill');
+            pill.textContent = isAcad ? 'Academic Accounts Office' : 'Hostel Accounts Office';
+            pill.className = isAcad
+                ? 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold uppercase'
+                : 'px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[11px] font-extrabold uppercase';
+
+            document.getElementById('accDashStaffIdBadge').textContent = `Staff ID: ${activeSession.id}`;
+            document.getElementById('accDashStaffName').textContent = activeSession.name;
+            document.getElementById('accDashSubtitle').textContent = isAcad
+                ? 'Upload itemized Academic Fee Structures, add custom fee heads, and update submitted or remaining Academic fees.'
+                : 'Upload itemized Hostel Fee Structures, edit room/mess details, and update submitted or remaining Hostel fees.';
+
+            const dateInput = document.getElementById('accTransactionDateInput');
+            if (!dateInput.value) {
+                dateInput.value = new Date().toISOString().slice(0, 10);
+            }
+
+            filterAccountsStudentDropdown();
+            renderCompleteAccountsLedger();
+        }
+
+        function toggleQuickNewStudentDrawer() {
+            document.getElementById('accQuickNewStudentForm').classList.toggle('hidden');
+        }
+
+        function handleAccountsAddNewStudent(event) {
+            event.preventDefault();
+            const id = document.getElementById('accNewRoll').value.trim();
+            const name = document.getElementById('accNewName').value.trim();
+            const course = document.getElementById('accNewCourse').value;
+            const year = document.getElementById('accNewYear').value.trim() || '2nd Year';
+            const semester = document.getElementById('accNewSem').value.trim() || 'Semester 3';
+
+            if (feeDatabase.students.some(s => s.id.toLowerCase() === id.toLowerCase())) {
+                showToast(`Student Roll Number "${id}" already exists.`, 'error');
+                return;
+            }
+
+            feeDatabase.students.push({
+                id,
+                password: 'fee123',
+                name,
+                course,
+                year,
+                semester,
+                academic: {
+                    heads: [
+                        { label: 'Tuition Fee', amount: 85000 },
+                        { label: 'Lab & Library Fee', amount: 12000 },
+                        { label: 'Examination & University Fee', amount: 8500 },
+                        { label: 'Development & Activity Fee', amount: 6500 }
+                    ],
+                    submitted: 0,
+                    receipts: []
+                },
+                hostel: {
+                    roomBlock: 'Boys Hostel Block A • Room 301 (2-Seater)',
+                    messPlan: 'Standard Dining Plan',
+                    heads: [
+                        { label: 'Hostel Room Rent', amount: 38000 },
+                        { label: 'Mess & Dining Charges', amount: 34000 },
+                        { label: 'Hostel Security & Maintenance', amount: 5000 },
+                        { label: 'Electricity & Wi-Fi Charges', amount: 3500 }
+                    ],
+                    submitted: 0,
+                    receipts: []
+                }
+            });
+
+            saveDatabase();
+            document.getElementById('accQuickNewStudentForm').reset();
+            document.getElementById('accQuickNewStudentForm').classList.add('hidden');
+            document.getElementById('accStudentSearchInput').value = '';
+            filterAccountsStudentDropdown(id);
+            renderCompleteAccountsLedger();
+            showToast(`Added student ${name} (${id}) to fee ledger (default password: fee123).`, 'success');
+        }
+
+        function filterAccountsStudentDropdown(forceSelectId = null) {
+            const query = (document.getElementById('accStudentSearchInput').value || '').trim().toLowerCase();
+            const selectEl = document.getElementById('accStudentSelectDropdown');
+            const currentVal = forceSelectId || selectEl.value;
+
+            const filtered = feeDatabase.students.filter(s =>
+                !query || s.id.toLowerCase().includes(query) || s.name.toLowerCase().includes(query) || s.course.toLowerCase().includes(query)
+            );
+
+            if (filtered.length === 0) {
+                selectEl.innerHTML = `<option value="">No matching students found</option>`;
+                return;
+            }
+
+            selectEl.innerHTML = filtered.map(s =>
+                `<option value="${s.id}">${s.id} — ${s.name} (${s.course} • ${s.year} • ${s.semester})</option>`
+            ).join('');
+
+            if (currentVal && filtered.some(s => s.id === currentVal)) {
+                selectEl.value = currentVal;
+            }
+            loadStudentIntoAccountsEditor();
+        }
+
+        function loadStudentIntoAccountsEditor() {
+            const sid = document.getElementById('accStudentSelectDropdown').value;
+            const st = feeDatabase.students.find(s => s.id === sid);
+            if (!st) return;
+
+            const isAcad = currentPortal === 'academic';
+            const sectionData = isAcad ? st.academic : st.hostel;
+
+            document.getElementById('accEditorHeading').textContent = isAcad
+                ? `2. Upload Academic Fee Structure & Update Balance — ${st.name} (${st.id})`
+                : `2. Upload Hostel Fee Structure & Update Balance — ${st.name} (${st.id})`;
+
+            document.getElementById('accEditorStudentMeta').textContent =
+                `Course: ${st.course} • ${st.year} • ${st.semester}`;
+
+            const hostelMetaFields = document.getElementById('accHostelMetaFields');
+            if (!isAcad) {
+                hostelMetaFields.classList.remove('hidden');
+                document.getElementById('accHostelRoomInput').value = st.hostel.roomBlock || '';
+                document.getElementById('accHostelMessInput').value = st.hostel.messPlan || '';
+            } else {
+                hostelMetaFields.classList.add('hidden');
+            }
+
+            editorHeadsDraft = JSON.parse(JSON.stringify(sectionData.heads || []));
+            renderFeeHeadsEditorRows();
+
+            const totalStruct = editorHeadsDraft.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+            const sub = Math.max(0, Number(sectionData.submitted) || 0);
+            const left = Math.max(0, totalStruct - sub);
+
+            document.getElementById('accLiveTotalStructured').textContent = formatRupees(totalStruct);
+            document.getElementById('accLiveSubmittedInput').value = sub;
+            document.getElementById('accLiveFeeLeftInput').value = left;
+        }
+
+        function renderFeeHeadsEditorRows() {
+            const tbody = document.getElementById('accFeeHeadsEditorBody');
+            tbody.innerHTML = editorHeadsDraft.map((head, index) => `
+                <tr class="border-b border-slate-200">
+                    <td class="p-2 border-r">
+                        <input type="text" value="${head.label.replace(/"/g, '&quot;')}" oninput="updateEditorHeadLabel(${index}, this.value)" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-bold text-slate-900">
+                    </td>
+                    <td class="p-2 border-r">
+                        <input type="number" min="0" value="${head.amount}" oninput="updateEditorHeadAmount(${index}, this.value)" class="w-full text-right bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-extrabold text-slate-900">
+                    </td>
+                    <td class="p-2 text-center">
+                        <button type="button" onclick="removeEditorHeadRow(${index})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">
+                            Remove
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function addCustomFeeHeadRow() {
+            editorHeadsDraft.push({ label: 'Custom Fee Head', amount: 0 });
+            renderFeeHeadsEditorRows();
+            recalcEditorTotalsFromHeads();
+        }
+
+        function removeEditorHeadRow(idx) {
+            if (editorHeadsDraft.length <= 1) {
+                showToast('At least one fee head must remain in the structure.', 'error');
+                return;
+            }
+            editorHeadsDraft.splice(idx, 1);
+            renderFeeHeadsEditorRows();
+            recalcEditorTotalsFromHeads();
+        }
+
+        function updateEditorHeadLabel(idx, val) {
+            if (editorHeadsDraft[idx]) editorHeadsDraft[idx].label = val;
+        }
+
+        function updateEditorHeadAmount(idx, val) {
+            if (editorHeadsDraft[idx]) {
+                editorHeadsDraft[idx].amount = Math.max(0, Math.round(Number(val) || 0));
+                recalcEditorTotalsFromHeads();
+            }
+        }
+
+        function recalcEditorTotalsFromHeads() {
+            const totalStruct = editorHeadsDraft.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+            document.getElementById('accLiveTotalStructured').textContent = formatRupees(totalStruct);
+            const sub = Math.max(0, Math.round(Number(document.getElementById('accLiveSubmittedInput').value) || 0));
+            const left = Math.max(0, totalStruct - sub);
+            document.getElementById('accLiveFeeLeftInput').value = left;
+        }
+
+        function syncAccountsEditorFromSubmitted() {
+            const totalStruct = editorHeadsDraft.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+            const sub = Math.max(0, Math.round(Number(document.getElementById('accLiveSubmittedInput').value) || 0));
+            const left = Math.max(0, totalStruct - sub);
+            document.getElementById('accLiveFeeLeftInput').value = left;
+        }
+
+        function syncAccountsEditorFromFeeLeft() {
+            const totalStruct = editorHeadsDraft.reduce((acc, h) => acc + (Number(h.amount) || 0), 0);
+            const left = Math.max(0, Math.round(Number(document.getElementById('accLiveFeeLeftInput').value) || 0));
+            const sub = Math.max(0, totalStruct - left);
+            document.getElementById('accLiveSubmittedInput').value = sub;
+        }
+
+        function saveAccountsFeeUpdate() {
+            if (!activeSession || activeSession.role !== 'accounts') return;
+            const sid = document.getElementById('accStudentSelectDropdown').value;
+            const st = feeDatabase.students.find(s => s.id === sid);
+            if (!st) return;
+
+            const cleanHeads = editorHeadsDraft
+                .map(h => ({
+                    label: (h.label || '').trim() || 'Fee Component',
+                    amount: Math.max(0, Math.round(Number(h.amount) || 0))
+                }));
+
+            const newSubmitted = Math.max(0, Math.round(Number(document.getElementById('accLiveSubmittedInput').value) || 0));
+            const receiptNote = (document.getElementById('accReceiptNoteInput').value || '').trim();
+            const receiptDate = document.getElementById('accTransactionDateInput').value || new Date().toISOString().slice(0, 10);
+
+            const isAcad = currentPortal === 'academic';
+            const sectionData = isAcad ? st.academic : st.hostel;
+            const prevSubmitted = Number(sectionData.submitted) || 0;
+
+            if (!isAcad) {
+                st.hostel.roomBlock = document.getElementById('accHostelRoomInput').value.trim() || st.hostel.roomBlock;
+                st.hostel.messPlan = document.getElementById('accHostelMessInput').value.trim() || st.hostel.messPlan;
+            }
+
+            sectionData.heads = cleanHeads;
+            sectionData.submitted = newSubmitted;
+            sectionData.receipts = sectionData.receipts || [];
+
+            const delta = newSubmitted - prevSubmitted;
+            if (delta > 0 || receiptNote) {
+                const prefix = isAcad ? 'ACAD' : 'HOST';
+                const recNo = `${prefix}-${new Date().getFullYear()}-${String(Math.floor(1000 + Math.random() * 9000))}`;
+                sectionData.receipts.unshift({
+                    receiptNo: recNo,
+                    date: receiptDate,
+                    amount: delta > 0 ? delta : newSubmitted,
+                    note: receiptNote || `Updated by ${activeSession.id}`
+                });
+            }
+
+            document.getElementById('accReceiptNoteInput').value = '';
+            saveDatabase();
+            renderCompleteAccountsLedger();
+
+            const totalStruct = cleanHeads.reduce((a, b) => a + b.amount, 0);
+            const feeLeft = Math.max(0, totalStruct - newSubmitted);
+            showToast(`Saved ${isAcad ? 'Academic' : 'Hostel'} fee for ${st.name} (${st.id}) • Structured: ${formatRupees(totalStruct)}, Submitted: ${formatRupees(newSubmitted)}, Left: ${formatRupees(feeLeft)}.`, 'success');
+        }
+
+        function renderCompleteAccountsLedger() {
+            const isAcad = currentPortal === 'academic';
+            document.getElementById('accAllLedgerHeading').textContent = isAcad
+                ? '3. Complete All-Students Academic Fee Ledger'
+                : '3. Complete All-Students Hostel Fee Ledger';
+
+            const tbody = document.getElementById('accCompleteLedgerBody');
+            tbody.innerHTML = feeDatabase.students.map(st => {
+                const sectionData = isAcad ? st.academic : st.hostel;
+                const breakdown = computeFeeBreakdown(sectionData.heads || [], sectionData.submitted || 0);
+                const detailsText = isAcad
+                    ? `${st.course} • ${st.year} • ${st.semester}`
+                    : `${st.hostel.roomBlock || '-'} (${st.hostel.messPlan || '-'})`;
+
+                let badgeClass = 'bg-rose-100 text-rose-800';
+                if (breakdown.statusLabel === 'Paid in Full') badgeClass = 'bg-emerald-100 text-emerald-800';
+                else if (breakdown.statusLabel === 'Partial Due') badgeClass = 'bg-amber-100 text-amber-800';
+
+                return `
+                    <tr class="border-b border-slate-200 hover:bg-slate-50">
+                        <td class="p-2.5 font-mono font-bold text-slate-900 border-r">${st.id}</td>
+                        <td class="p-2.5 font-bold text-slate-800 border-r">${st.name}</td>
+                        <td class="p-2.5 text-slate-600 border-r">${detailsText}</td>
+                        <td class="p-2.5 text-right font-bold border-r">${formatRupees(breakdown.totalStructured)}</td>
+                        <td class="p-2.5 text-right font-bold text-emerald-700 border-r">${formatRupees(breakdown.totalSubmitted)}</td>
+                        <td class="p-2.5 text-right font-extrabold ${breakdown.totalLeft > 0 ? 'text-rose-700' : 'text-emerald-700'} border-r">${formatRupees(breakdown.totalLeft)}</td>
+                        <td class="p-2.5 text-center border-r">
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeClass}">
+                                ${breakdown.statusLabel}
+                            </span>
+                        </td>
+                        <td class="p-2.5 text-center">
+                            <button type="button" onclick="editStudentRowInAccounts('${st.id}')" class="px-3 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function editStudentRowInAccounts(studentId) {
+            document.getElementById('accStudentSearchInput').value = '';
+            filterAccountsStudentDropdown(studentId);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initial Render
+        renderApplication();
+    </script>
+</body>
+</html>
