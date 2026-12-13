@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduSphere | Faculty & Teacher Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Global Reset & Typography */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    :root {
+      --navy-950: #060d1f;
+      --navy-900: #0f172a;
+      --navy-800: #1e293b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --amber: #d97706;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-500: #64748b;
+      --slate-700: #334155;
+      --slate-900: #0f172a;
+    }
+
+    body {
+      background-color: var(--navy-950);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.22) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(37, 99, 235, 0.28) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(245, 158, 11, 0.14) 0px, transparent 55%),
+        linear-gradient(135deg, #070e21 0%, #0f172a 52%, #131f3a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #ffffff;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Glow Orbs */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(85px);
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.42;
+      animation: floatOrb 15s ease-in-out infinite alternate;
+    }
+
+    .bg-orb-1 {
+      width: 390px;
+      height: 390px;
+      background: #059669;
+      top: -100px;
+      left: -80px;
+    }
+
+    .bg-orb-2 {
+      width: 350px;
+      height: 350px;
+      background: #2563eb;
+      bottom: -90px;
+      right: -70px;
+      animation-delay: -6s;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(26px, 20px) scale(1.07); }
+    }
+
+    /* Top University Navigation Bar */
+    .top-navbar {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #ffffff;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #059669, #2563eb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(5, 150, 105, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+
+    .brand-text-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .brand-text h1 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .faculty-pill-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .brand-text span.sub-caption {
+      font-size: 12px;
+      color: #94a3b8;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-link-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .nav-link-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    /* Main Split-Screen Container */
+    .main-wrapper {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 32px 28px 48px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.98fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    /* Left Hero Showcase Section */
+    .hero-section {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .announcement-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      align-self: flex-start;
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      backdrop-filter: blur(10px);
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .pill-tag {
+      background: linear-gradient(135deg, #059669, #2563eb);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-title {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: clamp(32px, 4vw, 46px);
+      font-weight: 800;
+      line-height: 1.14;
+      letter-spacing: -0.03em;
+      color: #ffffff;
+    }
+
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, #34d399 0%, #60a5fa 60%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 15.5px;
+      line-height: 1.65;
+      color: #94a3b8;
+      max-width: 550px;
+    }
+
+    /* Faculty Feature Highlight Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 13px;
+      margin-top: 2px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      backdrop-filter: blur(12px);
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.07);
+      border-color: rgba(52, 211, 153, 0.35);
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .icon-emerald { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+    .icon-blue { background: rgba(37, 99, 235, 0.22); color: #60a5fa; }
+    .icon-amber { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+
+    .feature-info h4 {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 3px;
+    }
+
+    .feature-info p {
+      font-size: 13px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+
+    /* Quick Hero Action Strip */
+    .hero-quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .hero-pill-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 15px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+
+    .hero-pill-link.helpdesk {
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: #fcd34d;
+    }
+
+    .hero-pill-link.helpdesk:hover {
+      background: rgba(245, 158, 11, 0.24);
+      color: #ffffff;
+    }
+
+    /* Right Portal Card */
+    .portal-card {
+      background: #ffffff;
+      color: var(--slate-900);
+      width: 100%;
+      max-width: 500px;
+      margin-left: auto;
+      padding: 32px 30px;
+      border-radius: 20px;
+      box-shadow:
+        0 25px 50px -12px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.15);
+      position: relative;
+    }
+
+    /* Mode Switcher Tabs */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--slate-100);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-500);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .portal-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .portal-header h2 {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: #0f172a;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 5px;
+    }
+
+    .portal-header p {
+      color: #64748b;
+      font-size: 13.5px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 10.5px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: #0f172a;
+      outline: none;
+      background-color: #f8fafc;
+      transition: all 0.2s ease-in-out;
+    }
+
+    .form-group input::placeholder {
+      color: #94a3b8;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: #2563eb;
+      background-color: #ffffff;
+      box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+    }
+
+    .toggle-pass-btn:hover {
+      color: #0f172a;
+      background: #e2e8f0;
+    }
+
+    .forgot-link-wrapper {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: -6px;
+      margin-bottom: 14px;
+    }
+
+    .forgot-link {
+      font-size: 12.5px;
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+      color: #1d4ed8;
+    }
+
+    /* Robot Verification Box */
+    .captcha-box {
+      background-color: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      transition: border-color 0.2s;
+    }
+
+    .captcha-box:hover {
+      border-color: #cbd5e1;
+    }
+
+    .captcha-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .captcha-check input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: #2563eb;
+    }
+
+    .captcha-check label {
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .captcha-brand {
+      font-size: 10px;
+      color: #64748b;
+      text-align: right;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Action Buttons */
+    .button-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 11.5px 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.985);
+    }
+
+    .btn-login {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-login:hover {
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.36);
+    }
+
+    .btn-proceed {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-proceed:hover {
+      background: linear-gradient(135deg, #047857, #065f46);
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.34);
+    }
+
+    .btn-register-action {
+      background: linear-gradient(135deg, #059669, #047857);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-register-action:hover {
+      background: linear-gradient(135deg, #047857, #065f46);
+    }
+
+    .btn-secondary {
+      background-color: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      color: #334155;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      border-color: #94a3b8;
+      color: #0f172a;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      margin: 6px 0;
+      color: #94a3b8;
+      font-size: 11.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .divider::before {
+      margin-right: 10px;
+    }
+
+    .divider::after {
+      margin-left: 10px;
+    }
+
+    /* Hidden utility */
+    .hidden {
+      display: none;
+    }
+
+    .status-msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    /* Page Footer */
+    .portal-footer {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      padding: 16px 20px;
+      font-size: 12.5px;
+      color: #64748b;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 980px) {
+      .main-wrapper {
+        grid-template-columns: 1fr;
+        gap: 32px;
+        padding-top: 24px;
+      }
+
+      .portal-card {
+        margin: 0 auto;
+        max-width: 520px;
+      }
+
+      .hero-section {
+        text-align: center;
+        align-items: center;
+      }
+
+      .announcement-pill {
+        align-self: center;
+      }
+
+      .features-grid {
+        text-align: left;
+        width: 100%;
+        max-width: 560px;
+      }
+
+      .hero-quick-links {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .top-navbar {
+        padding: 14px 16px;
+      }
+
+      .brand-text span.sub-caption {
+        display: none;
+      }
+
+      .main-wrapper {
+        padding: 18px 16px 32px;
+      }
+
+      .portal-card {
+        padding: 24px 18px;
+        border-radius: 16px;
+      }
+
+      .form-row-2,
+      .btn-row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Ambient Glow Orbs -->
+  <div class="bg-orb bg-orb-1"></div>
+  <div class="bg-orb bg-orb-2"></div>
+
+  <!-- Top University Navigation Bar -->
+  <header class="top-navbar">
+    <a href="#" class="brand-logo" onclick="switchView('login'); return false;">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+          <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-text-row">
+          <h1>EduSphere</h1>
+          <span class="faculty-pill-badge">Faculty Portal</span>
+        </div>
+        <span class="sub-caption">Academic Governance &amp; Teaching Suite</span>
+      </div>
+    </a>
+
+    <div class="nav-actions">
+      <a href="HELP DESK.HTML" target="_top" class="nav-link-btn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        Help Desk
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Home Page Split Content -->
+  <main class="main-wrapper">
+
+    <!-- Left Hero & Faculty Capabilities Overview -->
+    <section class="hero-section">
+      <div class="announcement-pill">
+        <span class="pill-tag">EduSphere Faculty</span>
+        <span>Academic Session 2026 &bull; Course &amp; Department Workspace</span>
+      </div>
+
+      <h2 class="hero-title">
+        Empowering Educators on <span class="gradient-text">EduSphere</span>
+      </h2>
+
+      <p class="hero-subtitle">
+        Sign in with your Faculty Username / ID and assigned course specialization to manage lecture schedules, track student attendance, publish grades, and coordinate academic departments.
+      </p>
+
+      <!-- Faculty Feature Cards -->
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon icon-emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+              <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h4>Course &amp; Lecture Management</h4>
+            <p>Organize syllabi, lecture notes, and class timetables across assigned academic years and batches.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon icon-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              <path d="m9 14 2 2 4-4"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h4>Student Attendance &amp; Grading</h4>
+            <p>Record daily class attendance, evaluate internal assessments, and publish transparent semester marks.</p>
+          </div>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon icon-amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/>
+              <polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <div class="feature-info">
+            <h4>Academic Department Coordination</h4>
+            <p>Seamless specialization support across BTech, MTech, BBA, BCA, BCom, MBA, and B Pharma programs.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Links -->
+      <div class="hero-quick-links">
+        <a href="HELP DESK.HTML" target="_top" class="hero-pill-link helpdesk">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+          Open HELP DESK Page
+        </a>
+      </div>
+    </section>
+
+    <!-- Right Interactive Portal Card -->
+    <div class="portal-card">
+      <!-- Quick Mode Switcher Tabs -->
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLoginBtn" class="auth-tab active" onclick="switchView('login')">Faculty Login</button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab" onclick="switchView('register')">New Teacher</button>
+      </div>
+
+      <div id="portalStatus" class="status-msg" role="alert"></div>
+
+      <!-- ========================================== -->
+      <!-- SECTION 1: TEACHER LOGIN VIEW              -->
+      <!-- ========================================== -->
+      <div id="loginView">
+        <div class="portal-header">
+          <h2>Teacher Portal</h2>
+          <p>Access your faculty dashboard and classes</p>
+        </div>
+
+        <form id="teacherLoginForm" onsubmit="handleLogin(event)">
+          <!-- Username / Faculty ID Field -->
+          <div class="form-group">
+            <label for="loginUsername">Faculty Username / ID</label>
+            <input type="text" id="loginUsername" placeholder="e.g. FAC2026_MATH" required>
+          </div>
+
+          <!-- Course & Year Row -->
+          <div class="form-row-2">
+            <!-- Course Field -->
+            <div class="form-group">
+              <label for="loginCourse">Select Course</label>
+              <select id="loginCourse" onchange="updateSpecializations('login')" required>
+                <option value="" disabled selected>Select academic course</option>
+                <option value="BTech">BTech</option>
+                <option value="MTech">MTech</option>
+                <option value="BBA">BBA</option>
+                <option value="BCA">BCA</option>
+                <option value="BCom">BCom</option>
+                <option value="MBA">MBA</option>
+                <option value="B Pharma">B Pharma</option>
+              </select>
+            </div>
+
+            <!-- Year Field -->
+            <div class="form-group">
+              <label for="loginYear">Select Year</label>
+              <select id="loginYear" required>
+                <option value="" disabled selected>Select academic year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Specialization Field -->
+          <div class="form-group">
+            <label for="loginSpecialization">Specialization / Department</label>
+            <select id="loginSpecialization" required>
+              <option value="" disabled selected>First select a course</option>
+            </select>
+          </div>
+
+          <!-- Password Field -->
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="loginPassword" placeholder="Enter your password" required>
+              <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('loginPassword', this)" aria-label="Toggle password visibility">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Forgot Password Option -->
+          <div class="forgot-link-wrapper">
+            <a href="#" class="forgot-link" onclick="handleForgotPassword(event)">Forgot Password?</a>
+          </div>
+
+          <!-- Robot Verification Box -->
+          <div class="captcha-box">
+            <div class="captcha-check">
+              <input type="checkbox" id="loginNotRobot" required>
+              <label for="loginNotRobot">I am not a robot</label>
+            </div>
+            <div class="captcha-brand">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <div>reCAPTCHA<br>Privacy - Terms</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="button-group">
+            <div class="btn-row-2">
+              <button type="submit" class="btn btn-login">Log In</button>
+              <button type="button" class="btn btn-proceed" onclick="handleProceed()">Proceed</button>
+            </div>
+            
+            <div class="divider">or</div>
+            
+            <a href="HELP DESK.HTML" target="_top" class="btn btn-secondary">Open HELP DESK Page</a>
+            <button type="button" class="btn btn-secondary" onclick="switchView('register')">Register as New Teacher</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ========================================== -->
+      <!-- SECTION 2: NEW TEACHER REGISTRATION VIEW   -->
+      <!-- ========================================== -->
+      <div id="registerView" class="hidden">
+        <div class="portal-header">
+          <h2>New Teacher Registration</h2>
+          <p>Create your faculty account to access courses</p>
+        </div>
+
+        <form id="teacherRegisterForm" onsubmit="handleRegistration(event)">
+          <!-- Full Name & Faculty Username Row -->
+          <div class="form-row-2">
+            <!-- Full Name Field -->
+            <div class="form-group">
+              <label for="regFullname">Full Name</label>
+              <input type="text" id="regFullname" placeholder="e.g. Dr. John Smith" required>
+            </div>
+
+            <!-- Faculty Username / ID Field -->
+            <div class="form-group">
+              <label for="regUsername">Faculty Username / ID</label>
+              <input type="text" id="regUsername" placeholder="e.g. FAC2026_MATH" required>
+            </div>
+          </div>
+
+          <!-- Institutional Email Field -->
+          <div class="form-group">
+            <label for="regEmail">Institutional Email</label>
+            <input type="email" id="regEmail" placeholder="john.smith@university.edu" required>
+          </div>
+
+          <!-- Course & Year Row -->
+          <div class="form-row-2">
+            <!-- Course Field -->
+            <div class="form-group">
+              <label for="regCourse">Select Course</label>
+              <select id="regCourse" onchange="updateSpecializations('register')" required>
+                <option value="" disabled selected>Select academic course</option>
+                <option value="BTech">BTech</option>
+                <option value="MTech">MTech</option>
+                <option value="BBA">BBA</option>
+                <option value="BCA">BCA</option>
+                <option value="BCom">BCom</option>
+                <option value="MBA">MBA</option>
+                <option value="B Pharma">B Pharma</option>
+              </select>
+            </div>
+
+            <!-- Year Field -->
+            <div class="form-group">
+              <label for="regYear">Select Year</label>
+              <select id="regYear" required>
+                <option value="" disabled selected>Select academic year</option>
+                <option value="1st Year">1st Year</option>
+                <option value="2nd Year">2nd Year</option>
+                <option value="3rd Year">3rd Year</option>
+                <option value="4th Year">4th Year</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Specialization Field -->
+          <div class="form-group">
+            <label for="regSpecialization">Specialization / Department</label>
+            <select id="regSpecialization" required>
+              <option value="" disabled selected>First select a course</option>
+            </select>
+          </div>
+
+          <!-- Password & Confirm Password Row -->
+          <div class="form-row-2">
+            <!-- Password Field -->
+            <div class="form-group">
+              <label for="regPassword">Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="regPassword" placeholder="Create a strong password" required>
+                <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regPassword', this)" aria-label="Toggle password visibility">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Confirm Password Field -->
+            <div class="form-group">
+              <label for="regConfirmPassword">Confirm Password</label>
+              <div class="input-wrapper">
+                <input type="password" id="regConfirmPassword" placeholder="Re-enter your password" required>
+                <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility('regConfirmPassword', this)" aria-label="Toggle confirm password visibility">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Robot Verification Box -->
+          <div class="captcha-box">
+            <div class="captcha-check">
+              <input type="checkbox" id="regNotRobot" required>
+              <label for="regNotRobot">I am not a robot</label>
+            </div>
+            <div class="captcha-brand">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+              <div>reCAPTCHA<br>Privacy - Terms</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="button-group">
+            <button type="submit" class="btn btn-register-action">Register Account</button>
+            
+            <div class="divider">or</div>
+            
+            <button type="button" class="btn btn-secondary" onclick="switchView('login')">Already have an account? Log In</button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- Bottom Campus Footer -->
+  <footer class="portal-footer">
+    &copy; 2026 EduSphere Faculty &amp; Teacher Portal &bull; Secure Academic Gateway
+  </footer>
+
+  <script>
+    // Course-wise Specialization mapping
+    const specializationsData = {
+      "BTech": ["Computer Science & Engineering", "Electronics & Communication Engineering", "Mechanical Engineering", "Civil Engineering", "Electrical Engineering", "Information Technology"," Data structure","Artificial Intelligence and Machine Learning","computer science","information and technology"],
+      "MTech": ["Computer Science & Engineering", "VLSI Design & Embedded Systems", "Structural Engineering", "Thermal Engineering", "Power Systems"],
+      "BBA": ["General Management", "Finance", "Marketing", "Human Resource Management", "International Business"],
+      "BCA": ["Software Development", "Data Analytics", "Cyber Security", "Cloud Computing"],
+      "BCom": ["Accounting & Finance", "Taxation & Auditing", "Banking & Insurance", "E-Commerce"],
+      "MBA": ["Finance", "Marketing", "Operations Management", "Human Resources", "Business Analytics"],
+      "B Pharma": ["Pharmaceutics", "Pharmacology", "Pharmaceutical Chemistry", "Pharmacognosy"]
+    };
+
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.style.color = isPassword ? '#2563eb' : '#64748b';
+    }
+
+    function switchView(view) {
+      const loginView = document.getElementById('loginView');
+      const registerView = document.getElementById('registerView');
+      const tabLoginBtn = document.getElementById('tabLoginBtn');
+      const tabRegisterBtn = document.getElementById('tabRegisterBtn');
+
+      if (view === 'register') {
+        loginView.classList.add('hidden');
+        registerView.classList.remove('hidden');
+        if (tabLoginBtn) tabLoginBtn.classList.remove('active');
+        if (tabRegisterBtn) tabRegisterBtn.classList.add('active');
+      } else {
+        registerView.classList.add('hidden');
+        loginView.classList.remove('hidden');
+        if (tabRegisterBtn) tabRegisterBtn.classList.remove('active');
+        if (tabLoginBtn) tabLoginBtn.classList.add('active');
+      }
+    }
+
+    function updateSpecializations(mode) {
+      const courseSelect = document.getElementById(mode === 'login' ? 'loginCourse' : 'regCourse');
+      const specializationSelect = document.getElementById(mode === 'login' ? 'loginSpecialization' : 'regSpecialization');
+      const selectedCourse = courseSelect.value;
+
+      specializationSelect.innerHTML = '<option value="" disabled selected>Select your specialization</option>';
+
+      if (specializationsData[selectedCourse]) {
+        specializationsData[selectedCourse].forEach(spec => {
+          const option = document.createElement("option");
+          option.value = spec;
+          option.textContent = spec;
+          specializationSelect.appendChild(option);
+        });
+      }
+    }
+
+    function showStatus(msg, isError) {
+      const box = document.getElementById('portalStatus');
+      if (!box) return;
+      if (!msg) { box.className = 'status-msg'; box.textContent = ''; return; }
+      box.textContent = msg;
+      box.className = 'status-msg ' + (isError ? 'error' : 'success');
+    }
+
+    async function handleLogin(event) {
+      if (event) event.preventDefault();
+      showStatus('');
+
+      const username = document.getElementById('loginUsername').value.trim();
+      const course = document.getElementById('loginCourse').value;
+      const year = document.getElementById('loginYear').value;
+      const specialization = document.getElementById('loginSpecialization').value;
+      const password = document.getElementById('loginPassword').value;
+      const notRobot = document.getElementById('loginNotRobot').checked;
+
+      if (!username || !course || !year || !specialization || !password) {
+        showStatus('Please fill out all required fields.', true);
+        return;
+      }
+
+      if (!notRobot) {
+        showStatus('Please verify that you are not a robot.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/teacher/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, course, year, specialization, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showStatus(data.message || 'Faculty login failed.', true);
+          return;
+        }
+        showStatus('Login successful! Redirecting to Teacher Dashboard...', false);
+        window.location.href = '/dashboard.html';
+      } catch (err) {
+        showStatus('Unable to reach backend server. Make sure student.py is running.', true);
+      }
+    }
+
+    function handleProceed() {
+      const form = document.getElementById('teacherLoginForm');
+      if (form.reportValidity()) {
+        handleLogin();
+      }
+    }
+
+    async function handleForgotPassword(event) {
+      event.preventDefault();
+      const username = prompt('Enter your Faculty Username / ID:');
+      if (!username) return;
+      const email = prompt('Enter your registered institutional email:');
+      if (!email) return;
+      const new_password = prompt('Enter your new password (min 6 chars):');
+      if (!new_password) return;
+
+      try {
+        const res = await fetch('/api/forgot-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ role: 'teacher', username, email, new_password })
+        });
+        const data = await res.json();
+        showStatus(data.message || 'Done', !res.ok || !data.success);
+      } catch (err) {
+        showStatus('Unable to reach backend server.', true);
+      }
+    }
+
+    async function handleRegistration(event) {
+      event.preventDefault();
+      showStatus('');
+
+      const fullname = document.getElementById('regFullname').value.trim();
+      const username = document.getElementById('regUsername').value.trim();
+      const email = document.getElementById('regEmail').value.trim();
+      const course = document.getElementById('regCourse').value;
+      const year = document.getElementById('regYear').value;
+      const specialization = document.getElementById('regSpecialization').value;
+      const password = document.getElementById('regPassword').value;
+      const confirmPassword = document.getElementById('regConfirmPassword').value;
+      const notRobot = document.getElementById('regNotRobot').checked;
+
+      if (!fullname || !username || !email || !course || !year || !specialization || !password || !confirmPassword) {
+        showStatus('Please fill out all required fields.', true);
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        showStatus('Passwords do not match! Please check and try again.', true);
+        return;
+      }
+
+      if (!notRobot) {
+        showStatus('Please verify that you are not a robot.', true);
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/teacher/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullname, username, email, course, year, specialization, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showStatus(data.message || 'Registration failed.', true);
+          return;
+        }
+        showStatus('Registration Successful! Please log in with your Faculty ID and password.', false);
+        document.getElementById('teacherRegisterForm').reset();
+        switchView('login');
+      } catch (err) {
+        showStatus('Unable to reach backend server. Make sure student.py is running.', true);
+      }
+    }
+  </script>
+ <a href="HELP DESK.HTML" target="_top" class="btn btn-secondary">Open HELP DESK Page</a>
+</body>
+</html>
